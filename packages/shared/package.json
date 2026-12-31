@@ -1,0 +1,56 @@
+{
+  "name": "@czerny-systems/verbalyx-shared",
+  "version": "1.0.0",
+  "description": "Shared TypeScript contracts for Verbalyx by Czerny Systems: language, curriculum, spaced-repetition, duel, league and API types. Proprietary; all rights reserved.",
+  "homepage": "https://www.czernysystems.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Czerny-Systems/verbalyx.git",
+    "directory": "packages/shared"
+  },
+  "bugs": {
+    "url": "https://github.com/Czerny-Systems/verbalyx/issues"
+  },
+  "author": "Czerny Systems (https://www.czernysystems.com)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node test/smoke.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.3"
+  },
+  "keywords": [
+    "verbalyx",
+    "language-learning",
+    "spaced-repetition",
+    "typescript",
+    "contracts",
+    "proprietary"
+  ],
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://npm.pkg.github.com"
+  }
+}

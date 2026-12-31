@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+# Build output
+dist/
+build/
+.next/
+out/
+coverage/
+# Environment and secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Logs and caches
+*.log
+.cache/
+.turbo/
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+# Generated demo video frames (the finished demo assets are committed)
+docs/demo/frames/
+# Local recordings and uploads
+uploads/
+recordings/

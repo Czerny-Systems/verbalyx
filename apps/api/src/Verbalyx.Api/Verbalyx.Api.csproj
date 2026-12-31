@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Purpose: Verbalyx API project; proprietary Czerny Systems package metadata. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>true</IsPackable>
+    <PackageId>CzernySystems.Verbalyx.Api</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Czerny Systems</Authors>
+    <Company>Czerny Systems</Company>
+    <Product>Verbalyx</Product>
+    <Copyright>Copyright © Czerny Systems. All Rights Reserved.</Copyright>
+    <PackageProjectUrl>https://www.czernysystems.com</PackageProjectUrl>
+    <RepositoryUrl>https://www.czernysystems.com</RepositoryUrl>
+    <PackageDescription>Verbalyx language-learning API by Czerny Systems. Proprietary, All Rights Reserved. https://www.czernysystems.com</PackageDescription>
+    <PackageTags>verbalyx;language-learning;czerny-systems</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

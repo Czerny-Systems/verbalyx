@@ -1,0 +1,54 @@
+# Verbalyx local development stack.
+# Purpose: one-command local services for development and manual QA.
+# Secrets come from a local .env file that is never committed.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "5173:80"
+    environment:
+      VITE_API_BASE_URL: http://localhost:5080/api/v1
+    depends_on:
+      - api
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - "5080:8080"
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      DATABASE_URL: postgresql://verbalyx:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/verbalyx
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-me}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: verbalyx
+      POSTGRES_USER: verbalyx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - verbalyx-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U verbalyx -d verbalyx"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - verbalyx-redis:/data
+volumes:
+  verbalyx-postgres:
+  verbalyx-redis:

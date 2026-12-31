@@ -1,0 +1,37 @@
+{
+  "name": "verbalyx",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Verbalyx \u2014 language learning app by Czerny Systems. https://www.czernysystems.com",
+  "homepage": "https://www.czernysystems.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Czerny-Systems/verbalyx.git"
+  },
+  "workspaces": [
+    "apps/web",
+    "packages/shared"
+  ],
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "dev": "npm --prefix apps/web run dev",
+    "dev:api": "dotnet run --project apps/api/src/Verbalyx.Api --urls http://localhost:5080",
+    "build": "npm --prefix packages/shared run build && npm --prefix apps/web run build",
+    "build:shared": "npm --prefix packages/shared run build",
+    "test": "npm --prefix packages/shared test",
+    "test:shared": "npm --prefix packages/shared test",
+    "color-audit": "python3 scripts/color-audit.py",
+    "measure": "python3 scripts/measure.py",
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "demo-assets": "python3 scripts/build-demo-assets.py",
+    "typecheck": "npm --prefix packages/shared run typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.3"
+  },
+  "license": "UNLICENSED",
+  "author": "Czerny Systems (https://www.czernysystems.com)"
+}
