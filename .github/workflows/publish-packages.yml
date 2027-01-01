@@ -1,0 +1,62 @@
+name: Publish packages
+
+on:
+  release:
+    types: [published]
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  npm:
+    name: Publish npm package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://npm.pkg.github.com
+          scope: "@czerny-systems"
+      - name: Install and build packages/shared
+        working-directory: packages/shared
+        run: |
+          npm install
+          npm run build
+      - name: Publish packages/shared
+        working-directory: packages/shared
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! output=$(npm publish 2>&1); then
+            echo "$output"
+            if echo "$output" | grep -qiE "already exists|cannot publish over"; then
+              echo "Package version already exists; skipping."
+            else
+              exit 1
+            fi
+          else
+            echo "$output"
+          fi
+
+  nuget:
+    name: Publish NuGet package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build
+        run: dotnet build apps/api/Verbalyx.sln
+      - name: Test
+        run: dotnet test apps/api/Verbalyx.sln
+      - name: Pack
+        run: dotnet pack apps/api/src/Verbalyx.Api/Verbalyx.Api.csproj -c Release -o artifacts
+      - name: Push to GitHub Packages
+        run: dotnet nuget push "artifacts/*.nupkg" --source https://nuget.pkg.github.com/Czerny-Systems/index.json --api-key ${{ secrets.GITHUB_TOKEN }} --skip-duplicate
