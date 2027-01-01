@@ -1,24 +1,686 @@
-Verbalyx — Proprietary License
+VERBALYX PROPRIETARY SOFTWARE LICENSE AGREEMENT
+
+ALL RIGHTS RESERVED
 
 Copyright (c) 2026 Czerny Systems. All rights reserved.
 
-This software, including its source code, curriculum, lesson content,
-vocabulary and phrase banks, audio and pronunciation material, artwork,
-branding, and documentation (collectively, the "Software"), is the
-exclusive property of Czerny Systems.
+IMPORTANT: READ THIS AGREEMENT CAREFULLY. THIS IS A LEGAL AGREEMENT
+BETWEEN YOU AND CZERNY SYSTEMS. BY ACCESSING, VIEWING, DOWNLOADING,
+INSTALLING, COPYING, OR OTHERWISE USING ANY PART OF VERBALYX, YOU
+ACKNOWLEDGE THAT YOU HAVE READ THIS AGREEMENT, THAT YOU UNDERSTAND IT,
+AND THAT YOU AGREE TO BE BOUND BY ITS TERMS. IF YOU DO NOT AGREE TO
+EVERY TERM OF THIS AGREEMENT, DO NOT ACCESS, VIEW, DOWNLOAD, INSTALL,
+COPY, OR USE VERBALYX IN ANY MANNER WHATSOEVER, AND DELETE AND
+DESTROY ANY COPIES IN YOUR POSSESSION OR CONTROL.
 
-No permission is granted to use, copy, reproduce, modify, merge, publish,
-distribute, sublicense, sell, rent, lease, lend, reverse engineer, or
-create derivative works from the Software, in whole or in part, by any
-means, without the prior express written permission of Czerny Systems.
+======================================================================
+1. DEFINITIONS
+======================================================================
 
-Viewing this repository on GitHub is permitted for evaluation purposes
-only. Viewing does not grant any license or right to use the Software.
+1.1 "Agreement" means this Verbalyx Proprietary Software License Agreement,
+including every section, subsection, schedule, exhibit, notice, and
+amendment incorporated into it, whether in electronic, printed, or any
+other form.
 
-Commercial use, redistribution, hosting, or incorporation of the Software
-or any part of it into another product or service requires a written
-license from Czerny Systems: https://www.czernysystems.com
+1.2 "Czerny Systems," "Licensor," "we," "us," and "our" mean Czerny
+Systems, the owner and licensor of Verbalyx, and its successors, assigns,
+affiliates, officers, directors, employees, contractors, and agents,
+each acting within the scope of their relationship with Czerny Systems.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-OR IMPLIED. IN NO EVENT SHALL CZERNY SYSTEMS BE LIABLE FOR ANY CLAIM,
-DAMAGES, OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+1.3 "You," "your," and "Licensee" mean the individual, company,
+organization, institution, government entity, partnership, sole
+proprietorship, or other legal person accessing, viewing, downloading,
+installing, copying, or using Verbalyx, and, where applicable, every
+employee, contractor, agent, student, member, or representative acting
+on that person's behalf or under that person's direction or control.
+
+1.4 "Verbalyx" and "Software" mean, collectively and individually, the
+Verbalyx software product in every form and version, including, without
+limitation: source code; object code; compiled binaries; scripts;
+configuration files; build files; database schemas; data models; seed
+data; application programming interfaces; user interfaces; screen
+layouts; visual designs; themes; color systems; neumorphic, liquid
+glass, and other design treatments; icons; logos; artwork; animations;
+soundtracks; sound effects; tones; audio recordings; synthesized audio;
+documentation; manuals; guides; read-me files; comments; tests; test
+data; screenshots; demonstration media; and curriculum, course structures, unit and lesson sequencing, vocabulary banks, phrase banks, grammar lessons and explanations, dialogues, conversation scenarios, stories, reading passages, writing prompts, verb and conjugation tables, pronunciation material, script and alphabet trainers, placement and assessment items, spaced-repetition scheduling content, culture notes, exercises, answer keys, scoring rubrics, and every other authored learning material.
+
+1.5 "Content" means every item of authored, curated, compiled, or
+generated material included in, displayed by, distributed with, or
+derived from Verbalyx, including, without limitation, curriculum, lessons, vocabulary and phrase banks, grammar explanations, dialogues, stories, exercises, answer keys, pronunciation and script-training material, culture notes, and assessment content, and every
+selection, arrangement, coordination, taxonomy, classification,
+sequencing, and compilation of the foregoing, whether or not separately
+copyrightable.
+
+1.6 "Intellectual Property Rights" means every right, title, and
+interest, anywhere in the world, now existing or hereafter arising,
+under copyright, patent, trademark, trade dress, trade secret, moral
+rights, database rights, unfair competition, contract, and every other
+intellectual property, proprietary, or similar law, together with every
+application, registration, renewal, extension, and right to enforce any
+of the foregoing.
+
+1.7 "Derivative Work" means any work, product, service, dataset, model,
+or material that is based upon, derived from, adapted from, translated
+from, transformed from, or incorporates any part of Verbalyx or its Content,
+including, without limitation, ports, forks, rewrites, reimplementations
+that copy protected expression, compilations, abridgments, expansions,
+localizations, and works that would constitute a derivative work under
+applicable copyright law.
+
+1.8 "Commercial Use" means any use, directly or indirectly, in
+connection with a business, revenue, fundraising, advertising,
+marketing, paid instruction, paid services, subscription services,
+internal business operations, or any activity undertaken for direct or
+indirect commercial advantage or monetary compensation, whether or not
+a profit is realized and whether or not Verbalyx itself is sold.
+
+1.9 "Evaluation Use" means the narrow, revocable permission stated in
+Section 3 of this Agreement to view publicly posted materials solely to
+evaluate whether to request a written commercial license from Czerny
+Systems. Evaluation Use does not include running, deploying, hosting,
+copying, or incorporating Verbalyx or its Content into any product,
+service, course, dataset, or workflow.
+
+1.10 "Feedback" means any suggestion, idea, comment, bug report,
+feature request, correction, review, testimonial, or other input that
+you provide to Czerny Systems concerning Verbalyx, whether solicited or
+unsolicited and whether provided orally, in writing, or electronically.
+
+1.11 "Written License" means a separate written license agreement,
+signed or expressly issued by an authorized representative of Czerny
+Systems, that specifically identifies Verbalyx, the rights granted, the
+permitted scope, and the applicable fees or other consideration. No
+email exchange, oral statement, course of dealing, public posting, or
+repository visibility constitutes a Written License unless it expressly
+states that it is one and is issued by an authorized representative.
+
+======================================================================
+2. OWNERSHIP; ALL RIGHTS RESERVED
+======================================================================
+
+2.1 Verbalyx and its Content are and shall remain the exclusive property of
+Czerny Systems. Czerny Systems owns every Intellectual Property Right
+in and to Verbalyx and its Content, including every copyright in the code,
+the Content, the selection and arrangement of the Content, the visual
+design, the audio design, the documentation, and the overall look and
+feel of the product.
+
+2.2 Nothing in this Agreement, and nothing arising from public
+visibility of any repository, website, package registry, release page,
+demonstration, screenshot, or other material, transfers, assigns,
+licenses, or otherwise conveys to you any ownership interest in Verbalyx or
+its Content. Public availability is not public domain. Visibility is
+not permission. Access is not a license.
+
+2.3 Every right not expressly granted to you in a Written License is
+reserved by Czerny Systems. Without limiting the foregoing, Czerny
+Systems reserves the exclusive right to reproduce, distribute, publicly
+display, publicly perform, adapt, translate, modify, license,
+sublicense, sell, rent, lease, lend, host, and otherwise exploit Verbalyx
+and its Content, in whole or in part, in every medium and format now
+known or hereafter developed, throughout the world, for the full term
+of every applicable Intellectual Property Right.
+
+2.4 The names "Verbalyx" and "Czerny Systems," and every associated logo,
+slogan, trade dress, color scheme, product name, and branding element,
+are trademarks, service marks, trade names, or trade dress of Czerny
+Systems, whether or not registered. You acquire no right to use any of
+them, and you shall not use them in any manner likely to cause
+confusion, dilution, or false association, including in product names,
+domain names, social media handles, application store listings, package
+names, or marketing materials.
+
+2.5 If you believe any portion of Verbalyx was provided to you in error, or
+under a different license, you shall notify Czerny Systems promptly and
+shall not rely on that belief to use Verbalyx beyond Evaluation Use unless
+and until Czerny Systems confirms otherwise in a Written License.
+
+======================================================================
+3. NO LICENSE GRANTED; EVALUATION-ONLY VIEWING
+======================================================================
+
+3.1 NO LICENSE IS GRANTED UNDER THIS AGREEMENT. Except for the narrow
+Evaluation Use described in Section 3.2, Czerny Systems grants you no
+license, no right, and no permission, express or implied, by estoppel
+or otherwise, under any Intellectual Property Right, to use, copy,
+reproduce, modify, adapt, translate, distribute, publish, display,
+perform, host, deploy, run, sell, rent, lease, lend, sublicense, or
+create Derivative Works from Verbalyx or its Content, in whole or in part.
+
+3.2 Evaluation Use. Solely to evaluate whether to request a Written
+License, you may view materials that Czerny Systems has itself made
+publicly visible, in the location and form in which Czerny Systems made
+them visible, without downloading, copying, scraping, mirroring,
+archiving, or redistributing them, except for temporary copies made
+automatically by a web browser in the ordinary course of viewing.
+Evaluation Use ends immediately upon notice from Czerny Systems, upon
+your breach of this Agreement, or when the materials cease to be
+publicly visible, whichever occurs first.
+
+3.3 Evaluation Use does not permit you to: run or deploy Verbalyx; use Verbalyx
+in production, in a classroom, in a business, in a ministry, in a
+course, or in any organized activity; extract, reuse, or republish
+Content; build a competing or substitute product; train, fine-tune,
+evaluate, or benchmark any artificial intelligence or machine learning
+system; or represent that you are affiliated with, endorsed by, or
+licensed by Czerny Systems.
+
+3.4 Any use beyond Evaluation Use requires a Written License obtained
+in advance. To request a Written License, contact Czerny Systems
+through https://www.czernysystems.com. Czerny Systems may grant,
+condition, price, or decline any license request in its sole
+discretion. Silence is not consent. Delay is not consent. Prior
+dealings concerning other products are not consent.
+
+======================================================================
+4. RESTRICTIONS
+======================================================================
+
+Without limiting Section 3, and except to the minimum extent that
+applicable law prohibits restriction despite this Agreement, you shall
+not, and shall not permit, encourage, assist, or enable any third party
+to, directly or indirectly:
+
+4.1 Use, copy, reproduce, download, store, archive, mirror, cache
+(except ordinary browser caching during Evaluation Use), or retain
+Verbalyx or its Content, in whole or in part, in any form or medium.
+
+4.2 Modify, adapt, translate, localize, port, refactor, rewrite,
+abridge, expand, annotate for redistribution, or create Derivative
+Works from Verbalyx or its Content.
+
+4.3 Distribute, publish, transmit, broadcast, publicly display,
+publicly perform, share, upload, post, or otherwise make available
+Verbalyx or its Content, whether for free or for consideration, whether in
+original or modified form, and whether through a repository, package
+registry, application store, website, file-sharing service, learning
+management system, messaging platform, or any other channel.
+
+4.4 Sell, rent, lease, lend, sublicense, assign, transfer, pledge,
+encumber, or otherwise convey Verbalyx, its Content, or any purported right
+in either of them. Any attempted transfer in violation of this Section
+is void from the beginning.
+
+4.5 Host, deploy, operate, or provide Verbalyx or its Content as a service,
+including software as a service, platform as a service, an application
+programming interface, a hosted course, a subscription offering, or an
+internal tool, whether or not third parties pay for access.
+
+4.6 Incorporate Verbalyx or its Content, in whole or in part, into any
+other software, product, service, course, curriculum, dataset,
+publication, presentation, video, podcast, stream, or work, whether
+commercial or noncommercial, educational or religious, internal or
+external. Noncommercial, educational, charitable, or religious purpose
+does not create permission under this Agreement.
+
+4.7 Reverse engineer, decompile, disassemble, decrypt, deobfuscate,
+or otherwise attempt to derive source code, algorithms, data
+structures, prompts, scoring logic, scheduling logic, or trade secrets
+from any compiled, packaged, hosted, or obfuscated form of Verbalyx, or
+circumvent, disable, or interfere with any technical protection,
+access control, authentication, authorization, rate limit, watermark,
+or usage restriction in or around Verbalyx.
+
+4.8 Scrape, crawl, harvest, extract, mine, or systematically collect
+Content, including by automated means, browser automation, application
+programming interface abuse, or manual transcription at scale, and you
+shall not compile, reconstruct, or approximate the Content, or any
+substantial part of it, in any other dataset, database, product, or
+service.
+
+4.9 Use Verbalyx or its Content, in whole or in part, to train,
+fine-tune, distill, align, evaluate, benchmark, or improve any
+artificial intelligence, machine learning, large language model,
+embedding, retrieval, recommendation, or generative system, or to
+create synthetic data, prompts, embeddings, indexes, or model outputs
+derived from the Content. This restriction applies whether the system
+is commercial or noncommercial and whether the Content is used directly
+or through an intermediary dataset.
+
+4.10 Remove, obscure, alter, or fail to reproduce any copyright,
+trademark, license, attribution, proprietary, or other notice included
+in Verbalyx or its Content, or misrepresent the origin, authorship,
+ownership, or licensing status of Verbalyx or its Content.
+
+4.11 Use Verbalyx or its Content in any manner that infringes, dilutes,
+or violates any Intellectual Property Right or other right of Czerny
+Systems or any third party, or that violates any applicable law,
+regulation, court order, or third-party terms governing a platform on
+which Verbalyx is made visible.
+
+4.12 Frame, mirror, or present Verbalyx or its Content in a manner that
+implies endorsement, sponsorship, partnership, certification, or
+affiliation by Czerny Systems, or that disparages, defames, or
+misrepresents Verbalyx, its Content, or Czerny Systems.
+
+4.13 Benchmark, performance-test, security-test, or penetration-test
+any hosted or deployed instance of Verbalyx operated by Czerny Systems,
+except as expressly authorized in writing for that specific activity,
+or publish comparative claims based on unauthorized access or use.
+
+4.14 Exploit Verbalyx or its Content for the benefit of any third party,
+including by providing it to a client, employer, school, church,
+ministry, customer, student, or audience, except under a Written
+License that expressly permits that benefit and identifies its scope.
+
+======================================================================
+5. CONTENT AND DATA PROTECTIONS
+======================================================================
+
+5.1 The Content is protected expression and a protected compilation.
+Individual facts, ideas, and public-domain source materials are not
+claimed as original expression where the law does not permit such a
+claim; however, the authored expression, explanations, questions,
+answers, sequencing, selection, arrangement, coordination, taxonomy,
+scoring, difficulty calibration, and presentation of the Content are
+proprietary to Czerny Systems and protected to the fullest extent
+permitted by law.
+
+5.2 Without limiting Section 5.1, you shall not extract or reuse the
+Content in bulk, in substantial part, or in a manner that substitutes
+for Verbalyx, even if you rephrase, reorder, translate, reformat, or
+otherwise alter individual items. Systematic taking is prohibited
+whether accomplished in one act or through many small acts.
+
+5.3 Screenshots, demonstrations, recordings, and media depicting Verbalyx
+are proprietary materials of Czerny Systems. You shall not reproduce
+or distribute them except for brief, accurate, noncommercial reference
+that identifies Verbalyx and Czerny Systems and links to
+https://www.czernysystems.com, provided such reference does not imply
+endorsement and ceases upon notice from Czerny Systems.
+
+5.4 Audio, soundtracks, tones, and sound design in Verbalyx are proprietary
+recordings and compositions of Czerny Systems. You shall not sample,
+extract, reproduce, synchronize, perform, or distribute them, or create
+works derived from them, without a Written License.
+
+======================================================================
+6. COMMERCIAL LICENSING
+======================================================================
+
+6.1 Commercial Use of Verbalyx or its Content is prohibited unless and
+until you obtain a Written License. A Written License may address, as
+applicable, scope, territory, term, seats, users, students, revenue,
+royalties, support, updates, hosting, branding, audit rights, and
+termination, and shall control over this Agreement to the extent of any
+express conflict for the licensed scope only.
+
+6.2 To request a Written License, contact Czerny Systems through
+https://www.czernysystems.com and identify yourself, your
+organization, the intended use, the expected audience or user count,
+the territory, the term, and whether you intend to charge money,
+accept donations, sell advertising, or use Verbalyx in paid instruction or
+business operations. Incomplete requests may be declined or held
+without response.
+
+6.3 No fee schedule is stated in this Agreement, and no price quoted
+for any other Czerny Systems product or service applies to Verbalyx. Fees,
+if any, are established only in a Written License.
+
+6.4 If you have used Verbalyx or its Content beyond Evaluation Use without
+a Written License, you shall cease such use immediately upon discovery
+or notice, preserve relevant records, and contact Czerny Systems
+through https://www.czernysystems.com to discuss remediation. Cessation
+does not waive any claim arising from prior unauthorized use.
+
+======================================================================
+7. CONFIDENTIALITY
+======================================================================
+
+7.1 Any nonpublic information concerning Verbalyx that Czerny Systems
+discloses to you, including unreleased features, roadmaps, pricing,
+security information, source code not made public by Czerny Systems,
+and business plans, is confidential information of Czerny Systems. You
+shall hold it in confidence, use it only to evaluate or perform under
+a Written License, and disclose it only to representatives with a
+need to know who are bound by obligations at least as protective as
+those in this Section.
+
+7.2 Confidential information does not include information that you can
+prove by documented evidence became public through no fault of yours,
+was already known to you without a duty of confidence, was received
+from a third party without such a duty, or was independently developed
+without use of Czerny Systems confidential information. The existence
+and terms of any Written License are confidential unless it expressly
+states otherwise.
+
+7.3 If you are compelled by law or legal process to disclose
+confidential information, you shall, to the extent legally permitted,
+give Czerny Systems prompt notice, cooperate with efforts to protect
+the information, and disclose only the portion legally required.
+
+======================================================================
+8. FEEDBACK
+======================================================================
+
+8.1 You are not obligated to provide Feedback. If you provide
+Feedback, you grant Czerny Systems a perpetual, irrevocable, worldwide,
+royalty-free, fully paid-up, sublicensable, and transferable license to
+use, reproduce, modify, distribute, display, perform, and otherwise
+exploit the Feedback for any purpose, without attribution, compensation,
+or obligation to you, and you waive any claim that use of Feedback
+infringes your rights.
+
+8.2 Feedback does not create a partnership, joint venture, employment,
+agency, or co-ownership relationship, and does not entitle you to any
+license to Verbalyx or its Content.
+
+======================================================================
+9. MORAL RIGHTS; ATTRIBUTION
+======================================================================
+
+9.1 To the fullest extent permitted by applicable law, you waive and
+agree not to assert any moral rights, rights of attribution, or rights
+of integrity in Feedback or in any contribution you purport to make to
+Verbalyx without a Written License. Unauthorized contributions are not
+accepted, and Czerny Systems may delete, reject, or disregard them.
+
+9.2 Nothing in this Agreement requires Czerny Systems to attribute
+Feedback or any unauthorized contribution, and nothing permits you to
+claim authorship of Verbalyx or its Content.
+
+======================================================================
+10. NO WARRANTY
+======================================================================
+
+10.1 Verbalyx AND ITS CONTENT ARE PROVIDED "AS IS," "AS AVAILABLE," AND
+"WITH ALL FAULTS," WITHOUT WARRANTY OF ANY KIND. TO THE FULLEST EXTENT
+PERMITTED BY APPLICABLE LAW, CZERNY SYSTEMS DISCLAIMS EVERY EXPRESS,
+IMPLIED, AND STATUTORY WARRANTY, INCLUDING, WITHOUT LIMITATION,
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,
+TITLE, NON-INFRINGEMENT, ACCURACY, COMPLETENESS, RELIABILITY,
+AVAILABILITY, SECURITY, QUIET ENJOYMENT, AND THAT Verbalyx WILL BE
+UNINTERRUPTED, ERROR-FREE, OR FREE OF HARMFUL COMPONENTS.
+
+10.2 Content is provided for general educational and informational
+purposes. Czerny Systems does not warrant that Content is complete,
+current, suitable for any examination, certification, curriculum,
+doctrinal, professional, or personal decision, or free from error.
+You are responsible for verifying information before relying on it.
+
+10.3 No oral or written information or advice given by Czerny Systems
+or its representatives creates a warranty or expands any right under
+this Agreement.
+
+======================================================================
+11. LIMITATION OF LIABILITY
+======================================================================
+
+11.1 TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT
+SHALL CZERNY SYSTEMS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL,
+CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF
+PROFITS, REVENUE, GOODWILL, DATA, CONTENT, BUSINESS, OPPORTUNITY, OR
+ANTICIPATED SAVINGS, ARISING OUT OF OR RELATING TO Verbalyx, ITS CONTENT,
+OR THIS AGREEMENT, WHETHER BASED ON CONTRACT, TORT, NEGLIGENCE, STRICT
+LIABILITY, OR ANY OTHER THEORY, AND WHETHER OR NOT CZERNY SYSTEMS WAS
+ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+11.2 TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, THE TOTAL
+AGGREGATE LIABILITY OF CZERNY SYSTEMS ARISING OUT OF OR RELATING TO
+Verbalyx, ITS CONTENT, OR THIS AGREEMENT SHALL NOT EXCEED THE GREATER OF
+(A) THE AMOUNTS ACTUALLY PAID BY YOU TO CZERNY SYSTEMS FOR Verbalyx UNDER A
+WRITTEN LICENSE DURING THE TWELVE (12) MONTHS IMMEDIATELY PRECEDING THE
+EVENT GIVING RISE TO THE CLAIM, OR (B) ONE HUNDRED UNITED STATES
+DOLLARS (US $100).
+
+11.3 The limitations in this Section apply even if a remedy fails of
+its essential purpose. Nothing in this Agreement excludes or limits
+liability to the extent such exclusion or limitation is prohibited by
+applicable law, including liability for fraud or willful misconduct
+where such liability cannot lawfully be limited.
+
+======================================================================
+12. INDEMNIFICATION
+======================================================================
+
+12.1 You shall defend, indemnify, and hold harmless Czerny Systems
+and its officers, directors, employees, contractors, agents,
+successors, and assigns from and against every claim, demand, action,
+loss, liability, damage, judgment, settlement, cost, and expense,
+including reasonable attorneys' fees, arising out of or relating to:
+(a) your use, copying, distribution, or exploitation of Verbalyx or its
+Content beyond Evaluation Use or beyond a Written License; (b) your
+breach of this Agreement; (c) your violation of any law or third-party
+right; (d) content, data, or materials you submit, publish, or
+distribute in connection with Verbalyx; or (e) your negligence or willful
+misconduct.
+
+12.2 Czerny Systems may, at its election and expense, participate in
+the defense of any indemnified claim with counsel of its choosing, and
+you shall not settle any claim in a manner that imposes any obligation,
+admission, or restriction on Czerny Systems without its prior written
+consent.
+
+======================================================================
+13. TERM; TERMINATION; EFFECT OF TERMINATION
+======================================================================
+
+13.1 This Agreement takes effect when you first access, view,
+download, install, copy, or use Verbalyx or its Content, and continues
+until terminated in accordance with this Section. Evaluation Use is
+revocable at any time, with or without cause, upon notice or upon
+removal of public visibility.
+
+13.2 This Agreement, and any Evaluation Use, terminate automatically
+and immediately, without notice, if you breach any term of this
+Agreement, challenge the ownership or validity of any Intellectual
+Property Right in Verbalyx or its Content, or use Verbalyx or its Content beyond
+Evaluation Use without a Written License.
+
+13.3 Upon termination, you shall immediately cease every use of Verbalyx
+and its Content, delete and destroy every copy in your possession or
+control, including backups, caches, extracts, datasets, embeddings,
+indexes, and Derivative Works to the extent they incorporate Verbalyx or its
+Content, and, upon request, certify such deletion and destruction in
+writing by an authorized representative.
+
+13.4 Termination does not limit any right or remedy of Czerny Systems,
+at law or in equity, including injunctive relief, damages, profits,
+statutory damages where available, and recovery of costs and attorneys'
+fees where permitted by law or awarded by a court. Sections concerning
+ownership, restrictions, confidentiality, Feedback, warranty,
+liability, indemnification, termination, governing law, and general
+provisions survive termination.
+
+======================================================================
+14. ENFORCEMENT; EQUITABLE RELIEF
+======================================================================
+
+14.1 You acknowledge that unauthorized use, copying, distribution, or
+disclosure of Verbalyx or its Content may cause irreparable harm for which
+monetary damages may be inadequate. Czerny Systems is entitled to seek
+injunctive relief, specific performance, and other equitable remedies,
+without proof of actual damage, in addition to every other available
+remedy.
+
+14.2 No failure or delay by Czerny Systems in enforcing any term of
+this Agreement waives that term or any other term. No waiver is
+effective unless in a writing signed by an authorized representative
+of Czerny Systems that expressly identifies the term waived. A waiver
+of one breach is not a waiver of any other breach, whether similar or
+not.
+
+14.3 If you discover unauthorized copying, distribution, scraping, or
+AI training use of Verbalyx or its Content, you are encouraged to report it
+to Czerny Systems through https://www.czernysystems.com. Reporting does
+not create any license, reward, or obligation unless Czerny Systems
+agrees otherwise in writing.
+
+======================================================================
+15. EXPORT; SANCTIONS; COMPLIANCE WITH LAW
+======================================================================
+
+15.1 You shall comply with every applicable export control, sanctions,
+anti-corruption, privacy, consumer protection, accessibility,
+education, and other law in connection with any access to or use of
+Verbalyx. You shall not access, export, re-export, or provide Verbalyx or its
+Content to any person, entity, or destination prohibited by applicable
+law, and you represent that you are not located in, organized under
+the laws of, or ordinarily resident in any comprehensively sanctioned
+jurisdiction, and are not a denied or restricted party.
+
+15.2 You are solely responsible for determining whether your intended
+use is lawful in your jurisdiction and for obtaining every consent,
+approval, and authorization required for that use, in addition to any
+Written License required from Czerny Systems.
+
+======================================================================
+16. PRIVACY; DATA
+======================================================================
+
+16.1 This Agreement does not grant Czerny Systems any right to your
+personal data except as stated in an applicable privacy policy, Written
+License, or law. Conversely, it grants you no right to collect,
+process, sell, share, or otherwise exploit data of Czerny Systems,
+its users, its learners, its players, or its customers.
+
+16.2 If a Written License permits hosted or deployed use, the parties'
+respective privacy and data protection obligations shall be stated in
+that Written License or a separate data processing agreement. In the
+absence of such terms, you shall not process personal data through
+unauthorized copies or deployments of Verbalyx.
+
+======================================================================
+17. THIRD-PARTY MATERIALS
+======================================================================
+
+17.1 Verbalyx may reference, interoperate with, or be distributed alongside
+third-party software, libraries, fonts, services, or materials that
+are subject to their own licenses or terms. Such third-party terms
+apply only to the third-party materials they cover and do not grant
+any right in Verbalyx or its Content, and do not convert Verbalyx or its
+Content to open source or any permissive license.
+
+17.2 Where a third-party license requires attribution or notice, such
+attribution or notice is included for compliance with that license only
+and does not expand your rights under this Agreement. If you believe a
+required third-party notice is missing, notify Czerny Systems through
+https://www.czernysystems.com.
+
+======================================================================
+18. GOVERNING LAW; VENUE; DISPUTE RESOLUTION
+======================================================================
+
+18.1 This Agreement, and every dispute arising out of or relating to
+Verbalyx, its Content, or this Agreement, shall be governed by and
+construed in accordance with the laws of the State of New Hampshire,
+United States of America, without regard to conflict-of-laws rules
+that would cause the laws of another jurisdiction to apply.
+
+18.2 Subject to Section 18.3, the state and federal courts located in
+New Hampshire shall have exclusive jurisdiction and venue over every
+dispute arising out of or relating to this Agreement, Verbalyx, or its
+Content, and you consent to personal jurisdiction in those courts and
+waive objections based on forum non conveniens, to the fullest extent
+permitted by law.
+
+18.3 Nothing in this Section prevents Czerny Systems from seeking
+injunctive or other equitable relief in any court of competent
+jurisdiction, or from enforcing intellectual property rights in any
+jurisdiction where infringement occurs.
+
+18.4 TO THE FULLEST EXTENT PERMITTED BY LAW, EACH PARTY WAIVES TRIAL
+BY JURY IN ANY ACTION ARISING OUT OF OR RELATING TO THIS AGREEMENT.
+If any part of this Section is held unenforceable, the remainder of
+this Section and this Agreement continues in full effect.
+
+======================================================================
+19. NOTICES
+======================================================================
+
+19.1 Notices to Czerny Systems under this Agreement, including license
+requests, infringement reports, and legal notices, must be sent
+through https://www.czernysystems.com or to the contact address
+published there, and are effective only when actually received by
+Czerny Systems. Notices sent solely through repository issues, pull
+requests, comments, social media, or package registry messages are not
+effective legal notice unless Czerny Systems expressly acknowledges
+receipt as legal notice in writing.
+
+19.2 Notices to you may be sent to any email address, account, or
+address you have provided to Czerny Systems, or posted where Verbalyx is
+made available, and are effective upon sending or posting, as
+applicable, to the fullest extent permitted by law.
+
+======================================================================
+20. GENERAL PROVISIONS
+======================================================================
+
+20.1 Entire Agreement. This Agreement constitutes the entire
+agreement between you and Czerny Systems concerning Verbalyx and its
+Content, except for any Written License, and supersedes every prior
+and contemporaneous oral or written understanding, representation,
+negotiation, and agreement concerning its subject matter.
+
+20.2 Amendments. Czerny Systems may amend this Agreement by posting
+an amended version where Verbalyx is made available or by other reasonable
+notice. Amendments apply prospectively from posting or notice, except
+that no amendment grants you rights in Verbalyx or its Content unless it
+expressly states that it does so or is contained in a Written License.
+Your continued access or use after an amendment constitutes acceptance
+of the amended Agreement. If you do not accept an amendment, you
+shall cease access and use and delete every copy in your possession or
+control.
+
+20.3 Severability. If any provision of this Agreement is held invalid,
+illegal, or unenforceable, that provision shall be reformed to the
+minimum extent necessary to make it enforceable while preserving its
+intent, or, if reformation is not possible, severed, and every other
+provision shall continue in full force and effect.
+
+20.4 Assignment. You shall not assign or transfer this Agreement or
+any right or obligation under it, by operation of law or otherwise,
+without the prior written consent of Czerny Systems. Czerny Systems
+may assign this Agreement and its rights in Verbalyx and its Content,
+including in connection with a sale, merger, reorganization, financing,
+or transfer of all or part of its business or assets. Subject to this
+Section, this Agreement binds and benefits the parties and their
+permitted successors and assigns.
+
+20.5 No Third-Party Beneficiaries. Except as expressly stated in
+Section 12 for indemnified persons, there are no third-party
+beneficiaries to this Agreement.
+
+20.6 Construction. Headings are for convenience only and do not affect
+interpretation. "Including" means "including, without limitation."
+"Or" is not exclusive. References to laws include successor laws.
+This Agreement shall not be construed against either party as drafter.
+
+20.7 Language. This Agreement is written in English. Any translation
+is provided for convenience only, and the English version controls in
+the event of any conflict or ambiguity.
+
+20.8 Counterparts; Electronic Acceptance. Acceptance by access, use,
+click, download, or other electronic means is binding to the fullest
+extent permitted by law. Any Written License may be executed in
+counterparts, including electronic counterparts, each of which is an
+original and all of which together constitute one agreement.
+
+20.9 Reservation of Rights. Every right, title, and interest not
+expressly granted in a Written License is reserved by Czerny Systems.
+No right arises by implication, estoppel, exhaustion, first sale as to
+unauthorized copies, public visibility, or passage of time, except to
+the minimum extent applicable law provides otherwise despite this
+Agreement.
+
+======================================================================
+21. ACKNOWLEDGMENT
+======================================================================
+
+BY ACCESSING, VIEWING, DOWNLOADING, INSTALLING, COPYING, OR USING Verbalyx
+OR ITS CONTENT, YOU ACKNOWLEDGE THAT: (A) Verbalyx AND ITS CONTENT ARE
+PROPRIETARY TO CZERNY SYSTEMS; (B) NO LICENSE IS GRANTED EXCEPT
+EVALUATION-ONLY VIEWING AS STATED IN SECTION 3.2 OR A SEPARATE WRITTEN
+LICENSE; (C) COMMERCIAL USE REQUIRES A WRITTEN LICENSE OBTAINED IN
+ADVANCE THROUGH https://www.czernysystems.com; AND (D) YOU HAVE HAD
+THE OPPORTUNITY TO READ THIS ENTIRE AGREEMENT, INCLUDING EVERY
+RESTRICTION, DISCLAIMER, LIMITATION, AND TERMINATION PROVISION.
+
+======================================================================
+END OF VERBALYX PROPRIETARY SOFTWARE LICENSE AGREEMENT
+======================================================================
+
+Copyright (c) 2026 Czerny Systems. All rights reserved.
+Verbalyx is a product of Czerny Systems, Derry, New Hampshire.
+Commercial licensing: https://www.czernysystems.com
