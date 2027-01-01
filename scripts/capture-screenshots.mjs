@@ -23,7 +23,7 @@ const OUT_DIR = join(ROOT, "docs", "screenshots");
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:5173";
 
 /** Views captured, matching the web app's ?view= routing contract. */
-const VIEWS = ["onboarding","home","path","lesson","review","conversation","grammar","grammar-detail","dictionary","culture","leagues","placement","profile","achievements","mistakes","phrasebook","script","settings","account"];
+const VIEWS = ["onboarding","home","path","lesson","review","conversation","grammar","grammar-detail","dictionary","culture","leagues","placement","profile","achievements","mistakes","phrasebook","script","settings","account","pricing","notifications"];
 
 const FORM_FACTORS = [
   { name: "desktop", viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, isMobile: false },

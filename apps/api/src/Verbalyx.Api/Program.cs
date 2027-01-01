@@ -34,8 +34,11 @@ builder.Services.AddSingleton<SrsService>();
 builder.Services.AddSingleton<ScoringService>();
 builder.Services.AddSingleton<PlacementService>();
 builder.Services.AddSingleton<DuelService>();
+builder.Services.AddSingleton<NotificationService>();
 builder.Services.AddScoped<ProgressService>();
 builder.Services.AddScoped<AnalyticsService>();
+// Billing: pricing truth, quotes, subscription state machine, Stripe webhook authority.
+builder.Services.AddSingleton<BillingService>();
 builder.Services.AddProblemDetails();
 builder.Services.AddSignalR();
 builder.Services.AddEndpointsApiExplorer();
@@ -101,7 +104,9 @@ CatalogEndpoints.Map(api);
 LearningEndpoints.Map(api);
 GamificationEndpoints.Map(api);
 PersonalEndpoints.Map(api);
+NotificationEndpoints.Map(api);
 AdminEndpoints.Map(api);
+BillingEndpoints.Map(api);
 app.MapHub<DuelHub>(DuelHub.Route);
 
 app.MapGet("/", () => Results.Ok(new

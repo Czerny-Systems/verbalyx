@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Verbalyx icon, celebrating mood">
+  <title>Verbalyx icon, celebrating mood</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#114737"/>
+      <stop offset="0.55" stop-color="#0a3328"/>
+      <stop offset="1" stop-color="#041a14"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e2ae"/>
+      <stop offset="0.55" stop-color="#e6c887"/>
+      <stop offset="1" stop-color="#b8934f"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#e6c887" stroke-opacity="0.38" stroke-width="4"/>
+  <circle cx="256" cy="256" r="172" fill="none" stroke="url(#gold)" stroke-width="8" stroke-opacity="0.55"/>
+  <path d="M 112 92 Q 116.7 113.3 138 118 Q 116.7 122.7 112 144 Q 107.3 122.7 86 118 Q 107.3 113.3 112 92 Z" fill="#f6e2ae"/><path d="M 402 84 Q 405.6 100.4 422 104 Q 405.6 107.6 402 124 Q 398.4 107.6 382 104 Q 398.4 100.4 402 84 Z" fill="#f6e2ae"/><path d="M 418 182 Q 420.5 193.5 432 196 Q 420.5 198.5 418 210 Q 415.5 198.5 404 196 Q 415.5 193.5 418 182 Z" fill="#f6e2ae"/><path d="M 96 200 Q 98.5 211.5 110 214 Q 98.5 216.5 96 228 Q 93.5 216.5 82 214 Q 93.5 211.5 96 200 Z" fill="#f6e2ae"/>
+  <path d="M 138 118 L 256 398 L 374 118" fill="none" stroke="url(#gold)" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="166" cy="234" rx="22" ry="12" fill="#e6c887" fill-opacity="0.35"/><ellipse cx="346" cy="234" rx="22" ry="12" fill="#e6c887" fill-opacity="0.35"/>
+  <path d="M 184 160 Q 206 144 228 156" fill="none" stroke="#f6e2ae" stroke-width="11" stroke-linecap="round"/><path d="M 284 156 Q 306 144 328 160" fill="none" stroke="#f6e2ae" stroke-width="11" stroke-linecap="round"/>
+  <path d="M 188 202 Q 206 178 224 202" fill="none" stroke="#f6e2ae" stroke-width="11" stroke-linecap="round"/><path d="M 288 202 Q 306 178 324 202" fill="none" stroke="#f6e2ae" stroke-width="11" stroke-linecap="round"/>
+  <path d="M 222 242 Q 256 294 290 242 Q 256 260 222 242 Z" fill="#f6e2ae"/>
+</svg>

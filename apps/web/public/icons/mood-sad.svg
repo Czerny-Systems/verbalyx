@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Verbalyx icon, sad mood">
+  <title>Verbalyx icon, sad mood</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#114737"/>
+      <stop offset="0.55" stop-color="#0a3328"/>
+      <stop offset="1" stop-color="#041a14"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e2ae"/>
+      <stop offset="0.55" stop-color="#e6c887"/>
+      <stop offset="1" stop-color="#b8934f"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#e6c887" stroke-opacity="0.38" stroke-width="4"/>
+  <circle cx="256" cy="256" r="172" fill="none" stroke="url(#gold)" stroke-width="8" stroke-opacity="0.55"/>
+  <path d="M 180 224 Q 194 248 180 258 Q 166 248 180 224 Z" fill="#f6e2ae" fill-opacity="0.9"/>
+  <path d="M 138 118 L 256 398 L 374 118" fill="none" stroke="url(#gold)" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <path d="M 184 168 Q 206 154 228 146" fill="none" stroke="#f6e2ae" stroke-width="11" stroke-linecap="round"/><path d="M 284 146 Q 306 154 328 168" fill="none" stroke="#f6e2ae" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="206" cy="198" r="15" fill="#f6e2ae"/><circle cx="306" cy="198" r="15" fill="#f6e2ae"/><circle cx="210" cy="194" r="4" fill="#041a14"/><circle cx="310" cy="194" r="4" fill="#041a14"/>
+  <path d="M 226 272 Q 256 238 286 272" fill="none" stroke="#f6e2ae" stroke-width="11" stroke-linecap="round"/>
+</svg>

@@ -8,8 +8,8 @@ import base64, io, pathlib
 from PIL import Image, ImageDraw, ImageFont
 ROOT=pathlib.Path.home()/'workspace/verbalyx'
 SHOTS=ROOT/'docs/screenshots'; DEMO=ROOT/'docs/demo'
-VIEWS=['onboarding','home','path','lesson','review','conversation','grammar','grammar-detail','dictionary','culture','leagues','placement','profile','achievements','mistakes','phrasebook','script','settings','account']
-LABELS={'onboarding':'Onboarding','home':'Home','path':'Course Path','lesson':'Lesson','review':'Memory Review','conversation':'Conversation','grammar':'Grammar Library','grammar-detail':'Grammar Lesson','dictionary':'Dictionary','culture':'Culture','leagues':'Leagues and Duels','placement':'Placement','profile':'Profile and Analytics','achievements':'Achievements','mistakes':'Mistake Notebook','phrasebook':'Phrasebook','script':'Script Trainer','settings':'Settings','account':'Account'}
+VIEWS=['onboarding','home','path','lesson','review','conversation','grammar','grammar-detail','dictionary','culture','leagues','placement','profile','achievements','mistakes','phrasebook','script','settings','account','pricing','notifications']
+LABELS={'onboarding':'Onboarding','home':'Home','path':'Course Path','lesson':'Lesson','review':'Memory Review','conversation':'Conversation','grammar':'Grammar Library','grammar-detail':'Grammar Lesson','dictionary':'Dictionary','culture':'Culture','leagues':'Leagues and Duels','placement':'Placement','profile':'Profile and Analytics','achievements':'Achievements','mistakes':'Mistake Notebook','phrasebook':'Phrasebook','script':'Script Trainer','settings':'Settings','account':'Account','pricing':'Pricing','notifications':'Notifications and Icon Moods'}
 
 def jpeg_b64(path, width, quality=72):
     im=Image.open(path).convert('RGB')

@@ -24,14 +24,16 @@ import {
   type ReminderPermission,
 } from './engine/notifications';
 import { BarChart, Heatmap, Icon, LineChart, ProgressRing, SectionTitle } from './components/ui';
+import { NotificationsView, PricingView } from './components/PricingNotifications';
+import { applyMoodFavicon, computeIconMood } from './engine/iconMood';
 
 export type View =
   | 'home' | 'path' | 'lesson' | 'review' | 'conversation' | 'grammar' | 'grammar-detail'
   | 'dictionary' | 'culture' | 'leagues' | 'placement' | 'profile' | 'achievements'
-  | 'mistakes' | 'phrasebook' | 'script' | 'settings' | 'account';
+  | 'mistakes' | 'phrasebook' | 'script' | 'settings' | 'account' | 'pricing' | 'notifications';
 
 const VIEWS: View[] = ['home', 'path', 'lesson', 'review', 'conversation', 'grammar', 'grammar-detail',
-  'dictionary', 'culture', 'leagues', 'placement', 'profile', 'achievements', 'mistakes', 'phrasebook', 'script', 'settings', 'account'];
+  'dictionary', 'culture', 'leagues', 'placement', 'profile', 'achievements', 'mistakes', 'phrasebook', 'script', 'settings', 'account', 'pricing', 'notifications'];
 
 const NAV: { view: View; label: string; icon: string }[] = [
   { view: 'home', label: 'Home', icon: 'home' },
@@ -47,6 +49,8 @@ const NAV: { view: View; label: string; icon: string }[] = [
   { view: 'placement', label: 'Placement', icon: 'target' },
   { view: 'profile', label: 'Profile', icon: 'user' },
   { view: 'account', label: 'Account', icon: 'user' },
+  { view: 'pricing', label: 'Pricing', icon: 'trophy' },
+  { view: 'notifications', label: 'Nudges', icon: 'chat' },
 ];
 
 function initialView(): View {
@@ -309,6 +313,28 @@ export default function App() {
 
   /* ---------------------------- Account ---------------------------- */
   const displayName = session?.user.displayName || progress.displayName;
+  const lastActiveDay = [...progress.activeDays].sort().at(-1);
+  const daysAway = lastActiveDay
+    ? Math.max(0, Math.round((Date.parse(todayKey()) - Date.parse(lastActiveDay)) / 86_400_000))
+    : 0;
+  const learnerState = {
+    name: displayName ? displayName.split(' ')[0] : undefined,
+    language: pack.name,
+    streak,
+    daysAway,
+    practicedToday: todayXp > 0,
+    xpToday: todayXp,
+    dailyGoalXp: progress.settings.dailyGoalXp,
+    league: league.league,
+    justReturned: daysAway >= 1 && todayXp > 0,
+  };
+  const iconMoodInfo = computeIconMood({
+    daysInactive: daysAway, streak,
+    goalMet: todayXp >= Math.max(1, progress.settings.dailyGoalXp),
+    practicedToday: todayXp > 0,
+    justReturned: learnerState.justReturned,
+  });
+  useEffect(() => { applyMoodFavicon(iconMoodInfo.mood); }, [iconMoodInfo.mood]);
   function acceptSession(next: AuthSession, note: string) {
     saveSession(next);
     setSession(next);
@@ -1909,6 +1935,7 @@ export default function App() {
     dictionary: renderDictionary, culture: renderCulture, leagues: renderLeagues,
     placement: renderPlacement, profile: renderProfile, achievements: renderAchievements,
     mistakes: renderMistakes, phrasebook: renderPhrasebook, script: renderScript, settings: renderSettings, account: renderAccount,
+    pricing: () => <PricingView />, notifications: () => <NotificationsView learner={learnerState} />,
   };
 
   /* ---------------------------- ONBOARDING ---------------------------- */
@@ -2026,7 +2053,7 @@ export default function App() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="top-nav">
         <button className="brand" onClick={() => go('home')} aria-label="Verbalyx home">
-          <span className="brand-mark">V</span>
+          <span className="brand-mark"><img src={iconMoodInfo.iconPath} alt={iconMoodInfo.ariaLabel} width={40} height={40} /></span>
           <span className="brand-text">Verbalyx<small>speak the world, beautifully</small></span>
         </button>
         <nav className="top-links" aria-label="Primary">
