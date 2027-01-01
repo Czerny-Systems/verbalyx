@@ -260,6 +260,22 @@ const vocabRows: VocabRow[] = [
   ["ko-vocab-adjectives-22", "더럽다", "deoreopda", "dirty", "adjective", "B2", "이것은 매우 더럽다.", "This is very dirty.", "adjectives"],
   ["ko-vocab-adjectives-23", "가깝다", "gakkapda", "near", "adjective", "C1", "이것은 매우 가깝다.", "This is very near.", "adjectives"],
   ["ko-vocab-adjectives-24", "멀다", "meolda", "far", "adjective", "C1", "이것은 매우 멀다.", "This is very far.", "adjectives"],
+  ["ko-vocab-work-21", "설명 책임", "seolmyeong chaegim", "accountability", "noun", "C2", "설명 책임은 사회의 신뢰를 강화합니다.", "Accountability strengthens public trust.", "work"],
+  ["ko-vocab-work-22", "합의 도출", "habui dochul", "reaching a consensus", "noun", "C2", "수개월의 협상 끝에 합의 도출에 이르렀습니다.", "After months of negotiation, they reached a consensus.", "work"],
+  ["ko-vocab-work-23", "비밀 유지 의무", "bimil yuji uimu", "duty of confidentiality", "noun", "C2", "그녀는 비밀 유지 의무를 엄격히 지켰습니다.", "She strictly observed her duty of confidentiality.", "work"],
+  ["ko-vocab-work-24", "엄수 기한", "eomsu gihan", "strict deadline", "noun", "C2", "엄수 기한은 금요일입니다.", "The strict deadline is Friday.", "work"],
+  ["ko-vocab-verbs-37", "당연하게 여기다", "dangyeonhage yeogida", "to take for granted", "verb", "C2", "그의 지원을 당연하게 여겨서는 안 됩니다.", "Do not take his support for granted.", "verbs"],
+  ["ko-vocab-verbs-38", "말을 흐리다", "mareul heurida", "to hedge one's words; to be evasive", "verb", "C2", "그는 대답이 궁해 말을 흐렸습니다.", "Stuck for an answer, he hedged his words.", "verbs"],
+  ["ko-vocab-verbs-39", "없이 해내다", "eopsi haenaeda", "to manage without", "verb", "C2", "그 절차 없이도 해낼 수 있습니다.", "We can manage without that procedure.", "verbs"],
+  ["ko-vocab-verbs-40", "준수하다", "junsuhada", "to comply with; to abide by", "verb", "C2", "합의 사항을 준수해야 합니다.", "We must abide by what was agreed.", "verbs"],
+  ["ko-vocab-adjectives-25", "피할 수 없는", "pihal su eomneun", "unavoidable; inescapable", "adjective", "C2", "그것은 피할 수 없는 책임입니다.", "That is an unavoidable responsibility.", "adjectives"],
+  ["ko-vocab-adjectives-26", "상세한", "sangsehan", "detailed", "adjective", "C2", "그녀는 상세한 보고서를 제출했습니다.", "She submitted a detailed report.", "adjectives"],
+  ["ko-vocab-adjectives-27", "터무니없는", "teomunieomneun", "absurd; excessive", "adjective", "C2", "그 비용은 터무니없는 수준이었습니다.", "The cost was excessive.", "adjectives"],
+  ["ko-vocab-adjectives-28", "가슴 따뜻한", "gaseum ttatteuthan", "heartwarming", "adjective", "C2", "그는 가슴 따뜻한 어린 시절의 추억을 간직하고 있습니다.", "He treasures a heartwarming memory of his childhood.", "adjectives"],
+  ["ko-vocab-emotions-15", "향수", "hyangsu", "nostalgia; longing for home", "noun", "C2", "그녀는 고향에 대한 향수를 느낍니다.", "She feels a longing for her homeland.", "emotions"],
+  ["ko-vocab-emotions-16", "고요함", "goyoham", "stillness; peace of mind", "noun", "C2", "그는 소음에서 벗어나 고요함을 찾았습니다.", "He sought tranquility away from the noise.", "emotions"],
+  ["ko-vocab-emotions-17", "위화감", "wihwagam", "sense of unease; incongruity", "noun", "C2", "그 소식에 강한 위화감을 느꼈습니다.", "The news gave her a strong sense of unease.", "emotions"],
+  ["ko-vocab-emotions-18", "환희", "hwanhui", "jubilation; elation", "noun", "C2", "그 소식은 환희 속에 맞이해졌습니다.", "The news was received with jubilation.", "emotions"],
 ];
 const vocab: Vocab[] = vocabRows.map(([id, word, roman, meaning, pos, level, example, exampleEn, category]) => ({
   id, word, ...(roman ? { roman } : {}), meaning, pos, level, example, exampleEn, category,
@@ -310,6 +326,8 @@ const phraseRows: PhraseRow[] = [
   ["ko-phrase-40", "늦더라도 안 하는 것보다 나아요.", "Neutdeorado an haneun geotboda naayo.", "Better late than never.", "wisdom", "B2"],
   ["ko-phrase-41", "행동이 말보다 큽니다.", "Haengdong-i malboda keumnida.", "Actions speak louder than words.", "wisdom", "C1"],
   ["ko-phrase-42", "아는 것이 힘입니다.", "Aneun geosi himimnida.", "Knowledge is power.", "wisdom", "C1"],
+  ["ko-phrase-43", "결국 사실이 모든 것을 말해 줍니다.", "Gyeolguk sasiri modeun geoseul malhae jumnida.", "At the end of the day, the facts speak for themselves.", "wisdom", "C2"],
+  ["ko-phrase-44", "과장하지 말고 전체적인 균형을 잃지 맙시다.", "Gwajanghaji malgo jeonchejeogin gyunhyeongeul ilchi mapsida.", "Let us not exaggerate and lose our overall sense of balance.", "opinion", "C2"],
 ];
 const phrases: Phrase[] = phraseRows.map(([id, text, roman, meaning, situation, level]) => ({
   id, text, ...(roman ? { roman } : {}), meaning, situation, level,

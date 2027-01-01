@@ -18,16 +18,53 @@ public static class VerbalyxConstants
 // ===== Core Logic =====
 public static class PasswordHasher
 {
-    // Demo auth hashing (salted SHA-256). Production should use a dedicated identity provider / Argon2id.
+    // PBKDF2-HMAC-SHA256 at the OWASP-recommended iteration count, per-password random salt,
+    // constant-time comparison. Stored format: "pbkdf2-sha256$<iterations>$<hex hash>".
+    // Legacy salted-SHA-256 hashes (pre-hardening seed/persisted rows) still verify so an
+    // existing PostgreSQL snapshot keeps working; they are upgraded on next password change.
+    // A dedicated identity provider remains the production recommendation (see docs/security.md).
+    public const int Iterations = 210_000;
+    private const string Prefix = "pbkdf2-sha256$";
+
     public static (string Salt, string Hash) Hash(string password)
     {
-        var salt = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
-        return (salt, Compute(salt, password));
+        var salt = RandomNumberGenerator.GetBytes(16);
+        var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, 32);
+        return (Convert.ToHexString(salt), $"{Prefix}{Iterations}${Convert.ToHexString(hash)}");
     }
-    public static bool Verify(string salt, string expected, string password) =>
-        CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(Compute(salt, password)));
-    private static string Compute(string salt, string password) =>
-        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{salt}:{password}")));
+
+    public static bool Verify(string salt, string expected, string password)
+    {
+        if (string.IsNullOrEmpty(expected) || string.IsNullOrEmpty(salt)) return false;
+        string computed;
+        if (expected.StartsWith(Prefix, StringComparison.Ordinal))
+        {
+            var parts = expected.Split('$');
+            if (parts.Length != 3 || !int.TryParse(parts[1], out var iterations) || iterations <= 0) return false;
+            byte[] saltBytes;
+            try { saltBytes = Convert.FromHexString(salt); } catch (FormatException) { return false; }
+            var hash = Rfc2898DeriveBytes.Pbkdf2(password, saltBytes, iterations, HashAlgorithmName.SHA256, 32);
+            computed = $"{Prefix}{iterations}${Convert.ToHexString(hash)}";
+        }
+        else
+        {
+            computed = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{salt}:{password}")));
+        }
+        var expectedBytes = Encoding.UTF8.GetBytes(expected);
+        var computedBytes = Encoding.UTF8.GetBytes(computed);
+        return expectedBytes.Length == computedBytes.Length &&
+               CryptographicOperations.FixedTimeEquals(expectedBytes, computedBytes);
+    }
+}
+
+public static class TokenGenerator
+{
+    // 256-bit URL-safe bearer/reset tokens from the OS CSPRNG (never Guid).
+    public static string NewToken() =>
+        Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    // Reset tokens are stored only as this hash, so a database leak does not leak usable tokens.
+    public static string HashToken(string token) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 }
 
 public sealed class SrsService

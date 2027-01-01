@@ -17,6 +17,12 @@ export interface Settings {
   speechRate: number;
   showRomanization: boolean;
   autoplayAudio: boolean;
+  /** Local daily-goal reminder (see engine/notifications.ts for its limits). */
+  remindersEnabled: boolean;
+  /** Local wall-clock time, "HH:MM" 24-hour, at/after which a reminder may show. */
+  reminderTime: string;
+  /** todayKey() of the last day a reminder was shown, so it fires once a day. */
+  lastReminderDay: string;
 }
 
 export interface Progress {
@@ -37,6 +43,12 @@ export interface Progress {
   duelsWon: number;
   duelsPlayed: number;
   bestStreak: number;
+  grammarPracticeDone: string[];
+  scriptMastered: string[];
+  /** True once the first-run welcome flow has been finished or skipped. */
+  onboarded: boolean;
+  /** Learner's chosen name, shown in profile/settings; synced from the account when signed in. */
+  displayName: string;
 }
 
 export const STORAGE_KEY = 'verbalyx-progress-v1';
@@ -52,8 +64,9 @@ export function defaultProgress(): Progress {
     xp: 0, weeklyXp: 0, weekKey: weekKeyOf(), activeDays: [], xpByDay: {},
     answersTotal: 0, answersCorrect: 0, lessonsCompleted: 0, completedUnits: [],
     cards: {}, mistakes: [], placementLevel: {}, currentLang: 'es',
-    settings: { dailyGoalXp: 50, sound: true, soundtrack: false, speechRate: 0.92, showRomanization: true, autoplayAudio: true },
+    settings: { dailyGoalXp: 50, sound: true, soundtrack: false, speechRate: 0.92, showRomanization: true, autoplayAudio: true, remindersEnabled: false, reminderTime: '19:00', lastReminderDay: '' },
     duelsWon: 0, duelsPlayed: 0, bestStreak: 0,
+    grammarPracticeDone: [], scriptMastered: [], onboarded: false, displayName: '',
   };
 }
 
@@ -125,7 +138,17 @@ export function loadProgress(storage: StorageLike | null = browserStorage()): Pr
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return base;
     const parsed = JSON.parse(raw) as Partial<Progress>;
-    return { ...base, ...parsed, settings: { ...base.settings, ...(parsed.settings ?? {}) } };
+    const merged = { ...base, ...parsed, settings: { ...base.settings, ...(parsed.settings ?? {}) } };
+    // Migration: progress saved before onboarding existed has no flag. Anyone
+    // who has already earned XP / finished a lesson has plainly started, so
+    // they skip the welcome flow; a genuinely fresh record still sees it.
+    if (typeof parsed.onboarded !== 'boolean') {
+      merged.onboarded = merged.xp > 0 || merged.lessonsCompleted > 0 || merged.answersTotal > 0;
+    }
+    if (typeof merged.displayName !== 'string') merged.displayName = '';
+    // A new week starts at zero league XP, even before the next answer.
+    if (merged.weekKey !== weekKeyOf()) { merged.weeklyXp = 0; merged.weekKey = weekKeyOf(); }
+    return merged;
   } catch {
     return base;
   }
@@ -139,4 +162,9 @@ export function saveProgress(progress: Progress, storage: StorageLike | null = b
 export function clearProgress(storage: StorageLike | null = browserStorage()): Progress {
   if (storage) { try { storage.removeItem(STORAGE_KEY); } catch { /* noop */ } }
   return defaultProgress();
+}
+
+/** First-run welcome flow shows only for a learner who has not started yet. */
+export function needsOnboarding(progress: Progress): boolean {
+  return !progress.onboarded && progress.xp === 0 && progress.lessonsCompleted === 0;
 }

@@ -259,3 +259,90 @@ public class ProgressAndSeedTests
         Assert.Contains("lessonsPassed = 1", overview);
     }
 }
+
+public class AuthHardeningTests
+{
+    [Fact] public void PasswordHashIsPbkdf2AndVerifies()
+    {
+        var (salt, hash) = PasswordHasher.Hash("correct horse battery");
+        Assert.StartsWith("pbkdf2-sha256$210000$", hash);
+        Assert.True(PasswordHasher.Verify(salt, hash, "correct horse battery"));
+        Assert.False(PasswordHasher.Verify(salt, hash, "wrong horse"));
+    }
+    [Fact] public void LegacySaltedSha256HashStillVerifies()
+    {
+        // Pre-hardening persisted rows must keep working after the PBKDF2 upgrade.
+        var salt = "0123456789ABCDEF";
+        var legacy = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes($"{salt}:demo-password")));
+        Assert.True(PasswordHasher.Verify(salt, legacy, "demo-password"));
+        Assert.False(PasswordHasher.Verify(salt, legacy, "nope-nope"));
+    }
+    [Fact] public void MalformedHashNeverVerifies()
+    {
+        Assert.False(PasswordHasher.Verify("zz", "pbkdf2-sha256$abc$00", "whatever1"));
+        Assert.False(PasswordHasher.Verify("", "", "whatever1"));
+    }
+    [Fact] public void TokensAreLongUniqueAndHashDeterministically()
+    {
+        var a = TokenGenerator.NewToken(); var b = TokenGenerator.NewToken();
+        Assert.True(a.Length >= 40); Assert.NotEqual(a, b);
+        Assert.Equal(TokenGenerator.HashToken(a), TokenGenerator.HashToken(a));
+        Assert.NotEqual(a, TokenGenerator.HashToken(a));
+    }
+}
+
+public class PostgresConnectionStringTests
+{
+    [Fact] public void KeywordStringPassesThrough()
+    {
+        const string raw = "Host=db;Port=5432;Database=verbalyx;Username=u;Password=p";
+        Assert.Equal(raw, PostgresVerbalyxStore.NormalizeConnectionString(raw));
+    }
+    [Fact] public void DatabaseUrlUriIsConverted()
+    {
+        var converted = PostgresVerbalyxStore.NormalizeConnectionString(
+            "postgres://verbalyx:s3cret%21@db.example.com:6543/verbalyx?sslmode=require");
+        Assert.Contains("Host=db.example.com", converted);
+        Assert.Contains("Port=6543", converted);
+        Assert.Contains("Database=verbalyx", converted);
+        Assert.Contains("Username=verbalyx", converted);
+        Assert.Contains("Password=s3cret!", converted);
+        Assert.Contains("SSL Mode=Require", converted);
+    }
+    [Fact] public void DemoStoreIsLabelledDemoAndPersistIsNoOp()
+    {
+        var store = new InMemoryVerbalyxStore();
+        Assert.True(store.IsDemo);
+        store.Persist(); // must not throw
+    }
+}
+
+public class DuelAnswerEngineTests
+{
+    [Fact] public void AnswerAdvancesRoundAndFinishesDuel()
+    {
+        var store = new InMemoryVerbalyxStore();
+        var user = store.Users.First(u => u.Id == "demo-learner");
+        var exercise = store.Exercises.First(e => e.LessonId.StartsWith("es-"));
+        var duel = new Duel { LanguageCode = "es", PlayerOneId = user.Id, ExerciseIds = [exercise.Id] };
+        store.Duels.Add(duel);
+        var (status, payload, error) = DuelAnswerService.Answer(
+            store, new DuelService(), new ProgressService(store), user, duel.Id, exercise.CorrectAnswer, null, "k1");
+        Assert.Equal(200, status); Assert.Null(error); Assert.NotNull(payload);
+        Assert.Equal("finished", duel.Status);
+        Assert.True(duel.PlayerOneScore > 0);
+        // Idempotent replay of the same key cannot double-score, even after finish it errors cleanly.
+        var (status2, _, error2) = DuelAnswerService.Answer(
+            store, new DuelService(), new ProgressService(store), user, duel.Id, exercise.CorrectAnswer, null, "k1");
+        Assert.Equal(409, status2); Assert.NotNull(error2);
+    }
+    [Fact] public void UnknownDuelIs404()
+    {
+        var store = new InMemoryVerbalyxStore();
+        var user = store.Users.First(u => u.Id == "demo-learner");
+        var (status, _, error) = DuelAnswerService.Answer(
+            store, new DuelService(), new ProgressService(store), user, "missing", "hola", null, null);
+        Assert.Equal(404, status); Assert.Equal("Duel not found", error);
+    }
+}

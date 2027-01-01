@@ -50,7 +50,17 @@ const pick = <T,>(items: T[], rng: () => number) => items[Math.floor(rng() * ite
 function distractors(pack: LanguagePack, vocab: Vocab, rng: () => number, field: 'word' | 'meaning'): string[] {
   const sameCategory = pack.vocab.filter((v) => v.id !== vocab.id && v.category === vocab.category);
   const pool = sameCategory.length >= 3 ? sameCategory : pack.vocab.filter((v) => v.id !== vocab.id);
-  return shuffle(pool, rng).slice(0, 3).map((v) => v[field]);
+  // Unique values only, never equal to the answer: duplicate choices would
+  // render two identical buttons, one of them secretly wrong.
+  const seen = new Set<string>([vocab[field]]);
+  const out: string[] = [];
+  for (const candidate of shuffle(pool, rng)) {
+    const value = candidate[field];
+    if (seen.has(value)) continue;
+    seen.add(value); out.push(value);
+    if (out.length === 3) break;
+  }
+  return out;
 }
 
 export function choiceExercise(pack: LanguagePack, v: Vocab, rng: () => number): Exercise {
@@ -99,7 +109,14 @@ export function speakingExercise(pack: LanguagePack, p: Phrase, rng: () => numbe
 }
 
 export function matchingExercise(pack: LanguagePack, rng: () => number): Exercise {
-  const chosen = shuffle(pack.vocab, rng).slice(0, 5);
+  // Unique words and unique meanings, so every tile has exactly one partner.
+  const chosen: Vocab[] = [];
+  const seenWords = new Set<string>(); const seenMeanings = new Set<string>();
+  for (const v of shuffle(pack.vocab, rng)) {
+    if (seenWords.has(v.word) || seenMeanings.has(v.meaning)) continue;
+    seenWords.add(v.word); seenMeanings.add(v.meaning); chosen.push(v);
+    if (chosen.length === 5) break;
+  }
   return {
     id: `ex-match-${Math.floor(rng() * 1e6)}`, kind: 'matching', sourceId: chosen[0].id,
     prompt: 'Match each word with its meaning',

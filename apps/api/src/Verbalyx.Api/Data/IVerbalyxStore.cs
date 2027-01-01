@@ -1,14 +1,23 @@
-// Purpose: Persistence abstraction. Seeded demo store ships by default; a PostgreSQL implementation
-// (canonical store per Czerny Systems rulebook) can replace it behind this interface without endpoint changes.
+// Purpose: Persistence abstraction. The seeded demo store ships when no PostgreSQL connection
+// string is configured; PostgresVerbalyxStore (canonical store per the Czerny Systems rulebook)
+// replaces it behind this interface without endpoint changes.
+// Proprietary, All Rights Reserved, Czerny Systems. https://www.czernysystems.com
 using Verbalyx.Api.Domain;
 namespace Verbalyx.Api.Data;
 
 // ===== Types / Interfaces =====
 public interface IVerbalyxStore
 {
+    // Honest provider label surfaced by /api/v1/health and /api/v1/meta.
     string ProviderName { get; }
+    // True only for the seeded in-memory demo store. Demo-only affordances (for example returning
+    // a password-reset token in the response because no email provider is wired) key off this.
+    bool IsDemo { get; }
     object Gate { get; }
-    List<UserAccount> Users { get; } List<Session> Sessions { get; }
+    // Write-through hook invoked after every successful mutating request (see Program.cs).
+    // No-op for the in-memory demo store; the PostgreSQL store upserts JSONB collection snapshots.
+    void Persist();
+    List<UserAccount> Users { get; } List<Session> Sessions { get; } List<PasswordResetToken> PasswordResetTokens { get; }
     List<LanguageInfo> Languages { get; } List<Course> Courses { get; } List<Unit> Units { get; }
     List<Lesson> Lessons { get; } List<Exercise> Exercises { get; } List<VocabEntry> Vocab { get; }
     List<Phrase> Phrases { get; } List<GrammarTopic> Grammar { get; } List<Dialogue> Dialogues { get; }

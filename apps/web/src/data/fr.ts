@@ -260,6 +260,22 @@ const vocabRows: VocabRow[] = [
   ["fr-vocab-adjectives-22", "sale", "", "dirty", "adjective", "B2", "C'est très sale.", "It is very dirty.", "adjectives"],
   ["fr-vocab-adjectives-23", "proche", "", "near", "adjective", "C1", "C'est très proche.", "It is very near.", "adjectives"],
   ["fr-vocab-adjectives-24", "loin", "", "far", "adjective", "C1", "C'est très loin.", "It is very far.", "adjectives"],
+  ["fr-vocab-work-21", "la reddition de comptes", "", "accountability", "noun", "C2", "La reddition de comptes renforce la confiance du public.", "Accountability strengthens public trust.", "work"],
+  ["fr-vocab-work-22", "le consensus", "", "consensus", "noun", "C2", "Ils sont parvenus à un consensus après des mois de négociation.", "They reached a consensus after months of negotiation.", "work"],
+  ["fr-vocab-work-23", "la discrétion", "", "discretion; confidentiality", "noun", "C2", "Elle a traité l'affaire avec une discrétion absolue.", "She handled the matter with complete discretion.", "work"],
+  ["fr-vocab-work-24", "le délai de rigueur", "", "strict, non-extendable deadline", "noun", "C2", "Le délai de rigueur expire vendredi.", "The strict deadline expires on Friday.", "work"],
+  ["fr-vocab-verbs-37", "tenir pour acquis", "", "to take for granted", "verb", "C2", "Ne tiens pas son soutien pour acquis.", "Do not take his support for granted.", "verbs"],
+  ["fr-vocab-verbs-38", "nuancer", "", "to qualify; to add nuance to", "verb", "C2", "Il convient de nuancer cette affirmation.", "That claim should be qualified.", "verbs"],
+  ["fr-vocab-verbs-39", "se passer de", "", "to do without", "verb", "C2", "Nous pouvons nous passer de cette formalité.", "We can do without that formality.", "verbs"],
+  ["fr-vocab-verbs-40", "s'en tenir à", "", "to abide by; to stick to", "verb", "C2", "Il doit s'en tenir à ce qui a été convenu.", "He must abide by what was agreed.", "verbs"],
+  ["fr-vocab-adjectives-25", "incontournable", "", "unavoidable; essential", "adjective", "C2", "C'est une responsabilité incontournable.", "It is an unavoidable responsibility.", "adjectives"],
+  ["fr-vocab-adjectives-26", "circonstancié", "", "detailed; fully documented", "adjective", "C2", "Elle a présenté un rapport circonstancié.", "She presented a detailed report.", "adjectives"],
+  ["fr-vocab-adjectives-27", "démesuré", "", "excessive; disproportionate", "adjective", "C2", "Le coût s'est révélé démesuré.", "The cost turned out to be excessive.", "adjectives"],
+  ["fr-vocab-adjectives-28", "attendrissant", "", "touching; endearing", "adjective", "C2", "Il garde un souvenir attendrissant de son enfance.", "He keeps an endearing memory of his childhood.", "adjectives"],
+  ["fr-vocab-emotions-15", "le vague à l'âme", "", "melancholy; low spirits", "noun", "C2", "Un vague à l'âme l'a saisi au crépuscule.", "A feeling of melancholy came over him at dusk.", "emotions"],
+  ["fr-vocab-emotions-16", "la sérénité", "", "serenity; peace of mind", "noun", "C2", "Elle cherchait la sérénité loin du bruit.", "She sought serenity away from the noise.", "emotions"],
+  ["fr-vocab-emotions-17", "le malaise", "", "unease; discomfort", "noun", "C2", "La nouvelle a provoqué un profond malaise.", "The news caused deep unease.", "emotions"],
+  ["fr-vocab-emotions-18", "l'allégresse", "", "elation; jubilation", "noun", "C2", "La nouvelle a été accueillie avec allégresse.", "The news was received with elation.", "emotions"],
 ];
 const vocab: Vocab[] = vocabRows.map(([id, word, roman, meaning, pos, level, example, exampleEn, category]) => ({
   id, word, ...(roman ? { roman } : {}), meaning, pos, level, example, exampleEn, category,
@@ -310,6 +326,8 @@ const phraseRows: PhraseRow[] = [
   ["fr-phrase-40", "Mieux vaut tard que jamais.", "", "Better late than never.", "wisdom", "B2"],
   ["fr-phrase-41", "Les actes parlent plus que les mots.", "", "Actions speak louder than words.", "wisdom", "C1"],
   ["fr-phrase-42", "Le savoir est un pouvoir.", "", "Knowledge is power.", "wisdom", "C1"],
+  ["fr-phrase-43", "En fin de compte, les faits parlent d'eux-mêmes.", "", "At the end of the day, the facts speak for themselves.", "wisdom", "C2"],
+  ["fr-phrase-44", "Il ne faut pas en faire tout un plat ; gardons le sens des proportions.", "", "Let us not make a big deal of it; let us keep a sense of proportion.", "opinion", "C2"],
 ];
 const phrases: Phrase[] = phraseRows.map(([id, text, roman, meaning, situation, level]) => ({
   id, text, ...(roman ? { roman } : {}), meaning, situation, level,

@@ -10,7 +10,8 @@ export function buildPlacementPool(pack: LanguagePack, seed = 42): PlacementQues
   const rng = mulberry32(seed);
   const pool: PlacementQuestion[] = [];
   for (const v of pack.vocab) {
-    const distractors = shuffle(pack.vocab.filter((x) => x.id !== v.id), rng).slice(0, 3).map((x) => x.meaning);
+    const distractors = [...new Set(shuffle(pack.vocab.filter((x) => x.id !== v.id), rng).map((x) => x.meaning))]
+      .filter((m) => m !== v.meaning).slice(0, 3);
     pool.push({
       id: `pl-${v.id}`, level: v.level, kind: 'vocab',
       prompt: `What does “${v.word}”${v.roman ? ` (${v.roman})` : ''} mean?`,
@@ -18,7 +19,8 @@ export function buildPlacementPool(pack: LanguagePack, seed = 42): PlacementQues
     });
   }
   for (const p of pack.phrases) {
-    const distractors = shuffle(pack.phrases.filter((x) => x.id !== p.id), rng).slice(0, 3).map((x) => x.meaning);
+    const distractors = [...new Set(shuffle(pack.phrases.filter((x) => x.id !== p.id), rng).map((x) => x.meaning))]
+      .filter((m) => m !== p.meaning).slice(0, 3);
     pool.push({
       id: `pl-${p.id}`, level: p.level, kind: 'phrase',
       prompt: `“${p.text}” means…`,

@@ -1,0 +1,14 @@
+# Purpose: keep secrets and build output out of Docker build contexts (context = repo root).
+# Proprietary, All Rights Reserved, Czerny Systems. https://www.czernysystems.com
+.git
+.env
+.env.*
+!.env.example
+**/node_modules
+**/dist
+**/bin
+**/obj
+docs/demo
+docs/screenshots
+*.md
+!apps/api/README.md

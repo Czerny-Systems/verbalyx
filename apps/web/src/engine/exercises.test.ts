@@ -108,3 +108,28 @@ describe('curriculum generation', () => {
     }
   });
 });
+
+describe('audit regressions: unique choices and matching tiles', () => {
+  it('never renders duplicate choices in any language', () => {
+    for (const pack of LANGUAGES) {
+      for (let seed = 1; seed <= 120; seed += 1) {
+        for (const ex of generateLesson(pack, { count: 12, seed })) {
+          if (ex.choices) expect(new Set(ex.choices).size).toBe(ex.choices.length);
+          if (ex.kind === 'matching') {
+            const lefts = ex.pairs!.map((pair) => pair.left);
+            const rights = ex.pairs!.map((pair) => pair.right);
+            expect(new Set(lefts).size).toBe(lefts.length);
+            expect(new Set(rights).size).toBe(rights.length);
+          }
+        }
+      }
+    }
+  });
+  it('dialogues have two named speakers for role-play', () => {
+    for (const pack of LANGUAGES) {
+      for (const dialogue of pack.dialogues) {
+        expect(new Set(dialogue.lines.map((l) => l.speaker)).size).toBe(2);
+      }
+    }
+  });
+});

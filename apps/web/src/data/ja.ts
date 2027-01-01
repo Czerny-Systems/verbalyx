@@ -260,6 +260,22 @@ const vocabRows: VocabRow[] = [
   ["ja-vocab-adjectives-22", "汚い", "kitanai", "dirty", "adjective", "B2", "これはとても汚いです。", "This is very dirty.", "adjectives"],
   ["ja-vocab-adjectives-23", "近い", "chikai", "near", "adjective", "C1", "これはとても近いです。", "This is very near.", "adjectives"],
   ["ja-vocab-adjectives-24", "遠い", "tōi", "far", "adjective", "C1", "これはとても遠いです。", "This is very far.", "adjectives"],
+  ["ja-vocab-work-21", "説明責任", "setsumei sekinin", "accountability", "noun", "C2", "説明責任は社会の信頼を強めます。", "Accountability strengthens public trust.", "work"],
+  ["ja-vocab-work-22", "合意形成", "gōi keisei", "consensus building", "noun", "C2", "数か月の交渉を経て合意形成に至りました。", "After months of negotiation, they reached a consensus.", "work"],
+  ["ja-vocab-work-23", "守秘義務", "shuhi gimu", "duty of confidentiality", "noun", "C2", "彼女は守秘義務を厳格に守りました。", "She strictly observed her duty of confidentiality.", "work"],
+  ["ja-vocab-work-24", "最終期限", "saishū kigen", "final, strict deadline", "noun", "C2", "最終期限は金曜日です。", "The final deadline is Friday.", "work"],
+  ["ja-vocab-verbs-37", "当たり前だと思う", "atarimae da to omou", "to take for granted", "verb", "C2", "彼の支援を当たり前だと思ってはいけません。", "Do not take his support for granted.", "verbs"],
+  ["ja-vocab-verbs-38", "言葉を濁す", "kotoba o nigosu", "to hedge one's words; to be evasive", "verb", "C2", "彼は答えに窮して言葉を濁しました。", "Stuck for an answer, he hedged his words.", "verbs"],
+  ["ja-vocab-verbs-39", "なしで済ませる", "nashi de sumaseru", "to do without", "verb", "C2", "その手続きはなしで済ませられます。", "We can do without that procedure.", "verbs"],
+  ["ja-vocab-verbs-40", "遵守する", "junshu suru", "to comply with; to abide by", "verb", "C2", "合意事項を遵守しなければなりません。", "We must abide by what was agreed.", "verbs"],
+  ["ja-vocab-adjectives-25", "避けられない", "sakerarenai", "unavoidable; inescapable", "adjective", "C2", "それは避けられない責任です。", "That is an unavoidable responsibility.", "adjectives"],
+  ["ja-vocab-adjectives-26", "詳細な", "shōsai na", "detailed", "adjective", "C2", "彼女は詳細な報告書を提出しました。", "She submitted a detailed report.", "adjectives"],
+  ["ja-vocab-adjectives-27", "法外な", "hōgai na", "exorbitant; excessive", "adjective", "C2", "その費用は法外なものでした。", "The cost was exorbitant.", "adjectives"],
+  ["ja-vocab-adjectives-28", "心温まる", "kokoro atatamaru", "heartwarming", "adjective", "C2", "彼は心温まる幼少期の思い出を大切にしています。", "He treasures a heartwarming memory of his childhood.", "adjectives"],
+  ["ja-vocab-emotions-15", "郷愁", "kyōshū", "nostalgia; longing for home", "noun", "C2", "彼女は故郷への郷愁を感じています。", "She feels a longing for her homeland.", "emotions"],
+  ["ja-vocab-emotions-16", "平穏", "heion", "tranquility; peace of mind", "noun", "C2", "彼は騒音から離れて平穏を求めました。", "He sought tranquility away from the noise.", "emotions"],
+  ["ja-vocab-emotions-17", "違和感", "iwakan", "sense of unease; incongruity", "noun", "C2", "その知らせに強い違和感を覚えました。", "The news gave her a strong sense of unease.", "emotions"],
+  ["ja-vocab-emotions-18", "歓喜", "kanki", "jubilation; elation", "noun", "C2", "その知らせは歓喜をもって迎えられました。", "The news was received with jubilation.", "emotions"],
 ];
 const vocab: Vocab[] = vocabRows.map(([id, word, roman, meaning, pos, level, example, exampleEn, category]) => ({
   id, word, ...(roman ? { roman } : {}), meaning, pos, level, example, exampleEn, category,
@@ -310,6 +326,8 @@ const phraseRows: PhraseRow[] = [
   ["ja-phrase-40", "遅くてもしないよりましです。", "Osokute mo shinai yori mashi desu.", "Better late than never.", "wisdom", "B2"],
   ["ja-phrase-41", "行動は言葉より雄弁です。", "Kōdō wa kotoba yori yūben desu.", "Actions speak louder than words.", "wisdom", "C1"],
   ["ja-phrase-42", "知識は力です。", "Chishiki wa chikara desu.", "Knowledge is power.", "wisdom", "C1"],
+  ["ja-phrase-43", "結局のところ、事実がすべてを物語っています。", "Kekkyoku no tokoro, jijitsu ga subete o monogatte imasu.", "At the end of the day, the facts speak for themselves.", "wisdom", "C2"],
+  ["ja-phrase-44", "大げさに考えず、全体像を見失わないようにしましょう。", "Ōgesa ni kangaezu, zentaizō o miushinawanai yō ni shimashō.", "Let us not exaggerate and lose sight of the bigger picture.", "opinion", "C2"],
 ];
 const phrases: Phrase[] = phraseRows.map(([id, text, roman, meaning, situation, level]) => ({
   id, text, ...(roman ? { roman } : {}), meaning, situation, level,

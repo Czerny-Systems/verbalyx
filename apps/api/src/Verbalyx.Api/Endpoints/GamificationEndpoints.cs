@@ -179,19 +179,8 @@ public static class GamificationEndpoints
         note = "Demo seed peers are labelled demo seed and are not real users.",
     };
 
-    private static object DuelView(IVerbalyxStore store, Duel duel)
-    {
-        var current = duel.Status == "active" && duel.RoundIndex < duel.ExerciseIds.Length
-            ? store.Exercises.FirstOrDefault(e => e.Id == duel.ExerciseIds[duel.RoundIndex]) : null;
-        return new
-        {
-            duel.Id, duel.Mode, duel.LanguageCode, duel.PlayerOneId, duel.PlayerTwoId, duel.PlayerTwoName,
-            duel.CpuSkill, duel.RoundIndex, totalRounds = duel.ExerciseIds.Length,
-            duel.PlayerOneScore, duel.PlayerTwoScore, duel.Status, duel.WinnerId, duel.ChampionshipId, duel.CreatedUtc,
-            currentExercise = current is null ? null : PublicExercise(current),
-            turn = duel.Mode == "pass-and-play" ? (duel.RoundIndex % 2 == 0 ? duel.PlayerOneId : duel.PlayerTwoId) : duel.PlayerOneId,
-        };
-    }
+    // Duel shape + answer rules live in DuelAnswerService, shared with the SignalR hub.
+    private static object DuelView(IVerbalyxStore store, Duel duel) => DuelAnswerService.View(store, duel);
 
     private static void MapDuels(RouteGroupBuilder api)
     {
@@ -251,48 +240,9 @@ public static class GamificationEndpoints
             lock (store.Gate)
             {
                 var user = CurrentUser(http, store);
-                var duel = store.Duels.FirstOrDefault(d => d.Id == id);
-                if (duel is null) return NotFound("Duel");
-                if (duel.Status != "active") return Problem(409, "Duel is not active");
-                var roundKey = $"{duel.RoundIndex}:{req.PlayerId ?? user.Id}";
-                var idemKey = http.Request.Headers["Idempotency-Key"].FirstOrDefault();
-                if (!string.IsNullOrWhiteSpace(idemKey) && duel.AnsweredKeys.Contains($"idem:{idemKey}"))
-                    return Results.Ok(new { duel = DuelView(store, duel), idempotentReplay = true });
-                if (duel.RoundIndex >= duel.ExerciseIds.Length) return Problem(409, "Duel has no rounds left");
-                var exercise = store.Exercises.First(e => e.Id == duel.ExerciseIds[duel.RoundIndex]);
-                var correct = Validators.AnswersMatch(req.Given ?? "", exercise.CorrectAnswer);
-                bool? cpuCorrect = null;
-                if (duel.Mode == "pass-and-play")
-                {
-                    // Alternating turns on the same device; player two is a local guest label, not an account.
-                    if (duel.RoundIndex % 2 == 0) { if (correct) duel.PlayerOneScore += exercise.Points; }
-                    else { if (correct) duel.PlayerTwoScore += exercise.Points; }
-                }
-                else
-                {
-                    if (correct) duel.PlayerOneScore += exercise.Points;
-                    cpuCorrect = duels.CpuAnswersCorrectly(duel.Id, duel.RoundIndex, duel.CpuSkill);
-                    if (cpuCorrect.Value) duel.PlayerTwoScore += exercise.Points;
-                }
-                if (!string.IsNullOrWhiteSpace(idemKey)) duel.AnsweredKeys.Add($"idem:{idemKey}");
-                duel.AnsweredKeys.Add(roundKey);
-                duel.RoundIndex++;
-                var finished = duel.RoundIndex >= duel.ExerciseIds.Length;
-                int? xpAwarded = null;
-                if (finished)
-                {
-                    duel.Status = "finished";
-                    duel.WinnerId = duels.Winner(duel);
-                    xpAwarded = duels.DuelXp(duel.WinnerId == user.Id, duel.WinnerId is null);
-                    progress.AwardXp(user, xpAwarded.Value, $"duel:{duel.Id}");
-                    if (duel.WinnerId == user.Id) progress.BumpQuest(user, "weekly-duel", 1);
-                    store.AuditLog(user.Id, "duel.finish", "duel", duel.Id, duel.WinnerId ?? "draw");
-                }
-                return Results.Ok(new
-                {
-                    correct, correctAnswer = exercise.CorrectAnswer, cpuCorrect, finished, xpAwarded,
-                    duel = DuelView(store, duel), idempotentReplay = false,
-                });
+                var (status, payload, error) = DuelAnswerService.Answer(store, duels, progress, user, id,
+                    req.Given, req.PlayerId, http.Request.Headers["Idempotency-Key"].FirstOrDefault());
+                return error is not null ? Problem(status, error) : Results.Ok(payload);
             }
         }).WithTags("Duels");
         api.MapPost("/duels/{id}/forfeit", (string id, HttpContext http, IVerbalyxStore store) =>

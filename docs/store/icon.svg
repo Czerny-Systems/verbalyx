@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Verbalyx app icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d3d30"/><stop offset="1" stop-color="#041a14"/></linearGradient>
+    <radialGradient id="gold" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#fff3d2"/><stop offset="0.45" stop-color="#e6c887"/><stop offset="1" stop-color="#b8934f"/></radialGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  <circle cx="512" cy="470" r="300" fill="url(#gold)"/>
+  <text x="512" y="600" text-anchor="middle" font-family="Georgia,serif" font-size="380" font-weight="700" fill="#2b2110">V</text>
+  <text x="512" y="880" text-anchor="middle" font-family="Georgia,serif" font-size="72" letter-spacing="14" fill="#e6c887">VERBALYX</text>
+</svg>

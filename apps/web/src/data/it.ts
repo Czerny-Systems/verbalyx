@@ -260,6 +260,22 @@ const vocabRows: VocabRow[] = [
   ["it-vocab-adjectives-22", "sporco", "", "dirty", "adjective", "B2", "È molto sporco.", "It is very dirty.", "adjectives"],
   ["it-vocab-adjectives-23", "vicino", "", "near", "adjective", "C1", "È molto vicino.", "It is very near.", "adjectives"],
   ["it-vocab-adjectives-24", "lontano", "", "far", "adjective", "C1", "È molto lontano.", "It is very far.", "adjectives"],
+  ["it-vocab-work-21", "l'obbligo di rendiconto", "", "duty of accountability", "noun", "C2", "L'obbligo di rendiconto rafforza la fiducia pubblica.", "Accountability strengthens public trust.", "work"],
+  ["it-vocab-work-22", "il consenso", "", "consensus", "noun", "C2", "Hanno raggiunto un consenso dopo mesi di trattative.", "They reached a consensus after months of negotiation.", "work"],
+  ["it-vocab-work-23", "la discrezione", "", "discretion; confidentiality", "noun", "C2", "Ha gestito la questione con assoluta discrezione.", "She handled the matter with complete discretion.", "work"],
+  ["it-vocab-work-24", "il termine perentorio", "", "strict, non-extendable deadline", "noun", "C2", "Il termine perentorio scade venerdì.", "The strict deadline expires on Friday.", "work"],
+  ["it-vocab-verbs-37", "dare per scontato", "", "to take for granted", "verb", "C2", "Non dare per scontato il suo sostegno.", "Do not take his support for granted.", "verbs"],
+  ["it-vocab-verbs-38", "sfumare", "", "to qualify; to soften a claim", "verb", "C2", "Conviene sfumare questa affermazione.", "That claim should be qualified.", "verbs"],
+  ["it-vocab-verbs-39", "fare a meno di", "", "to do without", "verb", "C2", "Possiamo fare a meno di questa formalità.", "We can do without that formality.", "verbs"],
+  ["it-vocab-verbs-40", "attenersi a", "", "to abide by; to stick to", "verb", "C2", "Deve attenersi a quanto concordato.", "He must abide by what was agreed.", "verbs"],
+  ["it-vocab-adjectives-25", "ineludibile", "", "unavoidable; inescapable", "adjective", "C2", "È una responsabilità ineludibile.", "It is an unavoidable responsibility.", "adjectives"],
+  ["it-vocab-adjectives-26", "circostanziato", "", "detailed; fully documented", "adjective", "C2", "Ha presentato un rapporto circostanziato.", "She presented a detailed report.", "adjectives"],
+  ["it-vocab-adjectives-27", "spropositato", "", "disproportionate; excessive", "adjective", "C2", "Il costo si è rivelato spropositato.", "The cost turned out to be excessive.", "adjectives"],
+  ["it-vocab-adjectives-28", "toccante", "", "touching; moving", "adjective", "C2", "Conserva un ricordo toccante della sua infanzia.", "He keeps a touching memory of his childhood.", "adjectives"],
+  ["it-vocab-emotions-15", "la nostalgia", "", "longing; nostalgia", "noun", "C2", "Prova nostalgia per la sua terra natale.", "She feels a longing for her homeland.", "emotions"],
+  ["it-vocab-emotions-16", "la serenità", "", "serenity; peace of mind", "noun", "C2", "Cercava serenità lontano dal rumore.", "He sought serenity away from the noise.", "emotions"],
+  ["it-vocab-emotions-17", "il disagio", "", "unease; discomfort", "noun", "C2", "La notizia le ha causato un profondo disagio.", "The news caused her deep unease.", "emotions"],
+  ["it-vocab-emotions-18", "il giubilo", "", "jubilation; rejoicing", "noun", "C2", "La notizia è stata accolta con giubilo.", "The news was received with jubilation.", "emotions"],
 ];
 const vocab: Vocab[] = vocabRows.map(([id, word, roman, meaning, pos, level, example, exampleEn, category]) => ({
   id, word, ...(roman ? { roman } : {}), meaning, pos, level, example, exampleEn, category,
@@ -310,6 +326,8 @@ const phraseRows: PhraseRow[] = [
   ["it-phrase-40", "Meglio tardi che mai.", "", "Better late than never.", "wisdom", "B2"],
   ["it-phrase-41", "Le azioni parlano più delle parole.", "", "Actions speak louder than words.", "wisdom", "C1"],
   ["it-phrase-42", "La conoscenza è potere.", "", "Knowledge is power.", "wisdom", "C1"],
+  ["it-phrase-43", "In fin dei conti, i fatti parlano da soli.", "", "At the end of the day, the facts speak for themselves.", "wisdom", "C2"],
+  ["it-phrase-44", "Non farne un dramma; conviene mantenere il senso delle proporzioni.", "", "Do not make a drama of it; it is best to keep a sense of proportion.", "opinion", "C2"],
 ];
 const phrases: Phrase[] = phraseRows.map(([id, text, roman, meaning, situation, level]) => ({
   id, text, ...(roman ? { roman } : {}), meaning, situation, level,

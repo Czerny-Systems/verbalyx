@@ -7,6 +7,7 @@ using Microsoft.OpenApi.Models;
 using Verbalyx.Api.Configuration;
 using Verbalyx.Api.Data;
 using Verbalyx.Api.Endpoints;
+using Verbalyx.Api.Hubs;
 using Verbalyx.Api.Middleware;
 using Verbalyx.Api.Services;
 
@@ -15,9 +16,20 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<ApiOptions>(builder.Configuration.GetSection(ApiOptions.SectionName));
 var apiOptions = builder.Configuration.GetSection(ApiOptions.SectionName).Get<ApiOptions>() ?? new ApiOptions();
 
-// PostgreSQL is the canonical production store; the seeded demo store ships until a connection
-// string is supplied, behind the same IVerbalyxStore interface.
-builder.Services.AddSingleton<IVerbalyxStore, InMemoryVerbalyxStore>();
+// PostgreSQL is the canonical production store. It is selected when a connection string is
+// supplied via ConnectionStrings:VerbalyxPostgres (env: ConnectionStrings__VerbalyxPostgres)
+// or DATABASE_URL (postgres:// URI or keyword string, as managed platforms hand out). With
+// neither set, the seeded in-memory demo store runs and /api/v1/health says so honestly.
+var configuredConnectionString = builder.Configuration.GetConnectionString(
+    string.IsNullOrWhiteSpace(apiOptions.PostgresConnectionStringName) ? "VerbalyxPostgres" : apiOptions.PostgresConnectionStringName);
+// An empty appsettings placeholder must not shadow DATABASE_URL.
+var postgresConnectionString = string.IsNullOrWhiteSpace(configuredConnectionString)
+    ? builder.Configuration["DATABASE_URL"]
+    : configuredConnectionString;
+if (string.IsNullOrWhiteSpace(postgresConnectionString))
+    builder.Services.AddSingleton<IVerbalyxStore, InMemoryVerbalyxStore>();
+else
+    builder.Services.AddSingleton<IVerbalyxStore>(_ => new PostgresVerbalyxStore(postgresConnectionString));
 builder.Services.AddSingleton<SrsService>();
 builder.Services.AddSingleton<ScoringService>();
 builder.Services.AddSingleton<PlacementService>();
@@ -25,6 +37,7 @@ builder.Services.AddSingleton<DuelService>();
 builder.Services.AddScoped<ProgressService>();
 builder.Services.AddScoped<AnalyticsService>();
 builder.Services.AddProblemDetails();
+builder.Services.AddSignalR();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -37,7 +50,7 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 builder.Services.AddCors(options => options.AddPolicy("VerbalyxCors", policy =>
-    policy.WithOrigins(apiOptions.CorsOrigins).AllowAnyHeader().AllowAnyMethod()));
+    policy.WithOrigins(apiOptions.CorsOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -50,6 +63,16 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromSeconds(apiOptions.RateLimitWindowSeconds),
                 QueueLimit = 0,
             }));
+    // Credential endpoints get a much stricter per-IP window on top of the global limiter.
+    options.AddPolicy("auth", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = Math.Max(1, apiOptions.AuthRateLimitPermitLimit),
+                Window = TimeSpan.FromSeconds(Math.Max(1, apiOptions.AuthRateLimitWindowSeconds)),
+                QueueLimit = 0,
+            }));
 });
 
 var app = builder.Build();
@@ -57,6 +80,15 @@ app.UseExceptionHandler();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseCors("VerbalyxCors");
 app.UseRateLimiter();
+// Write-through persistence: after any successful mutating request, flush the store.
+// No-op for the in-memory demo store; PostgreSQL upserts changed JSONB snapshots.
+app.Use(async (context, next) =>
+{
+    await next();
+    if (context.Response.StatusCode < 400 &&
+        context.Request.Method is "POST" or "PUT" or "PATCH" or "DELETE")
+        context.RequestServices.GetRequiredService<IVerbalyxStore>().Persist();
+});
 if (apiOptions.EnableSwagger)
 {
     app.UseSwagger();
@@ -70,6 +102,7 @@ LearningEndpoints.Map(api);
 GamificationEndpoints.Map(api);
 PersonalEndpoints.Map(api);
 AdminEndpoints.Map(api);
+app.MapHub<DuelHub>(DuelHub.Route);
 
 app.MapGet("/", () => Results.Ok(new
 {
@@ -77,9 +110,14 @@ app.MapGet("/", () => Results.Ok(new
     version = "1.0.0",
     docs = "/swagger",
     health = "/api/v1/health",
+    realtimeDuels = DuelHub.Route,
     publisher = "Czerny Systems",
     url = "https://www.czernysystems.com",
 }));
+
+// Resolve the store eagerly: a misconfigured/unreachable PostgreSQL must fail the boot
+// loudly, not surface as a 500 on the first request.
+_ = app.Services.GetRequiredService<IVerbalyxStore>();
 
 app.Run();
 

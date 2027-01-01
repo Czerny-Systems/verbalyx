@@ -33,6 +33,22 @@ public static class EndpointHelpers
         return store.Users.First(u => u.Id == "demo-learner");
     }
 
+    // Same resolution rules as CurrentUser, from raw credentials: SignalR clients pass the
+    // session token as the access_token query value (browsers cannot set hub headers).
+    public static UserAccount CurrentUserFromToken(IVerbalyxStore store, string? token, string? headerUserId)
+    {
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            var session = store.Sessions.FirstOrDefault(s => s.Token == token && s.ExpiresUtc > DateTimeOffset.UtcNow);
+            if (session is not null && store.Users.FirstOrDefault(u => u.Id == session.UserId) is { } bySession)
+                return bySession;
+        }
+        if (!string.IsNullOrWhiteSpace(headerUserId) &&
+            store.Users.FirstOrDefault(u => u.Id == headerUserId) is { } byHeader)
+            return byHeader;
+        return store.Users.First(u => u.Id == "demo-learner");
+    }
+
     public static bool IsAdmin(HttpContext http, IVerbalyxStore store) => CurrentUser(http, store).Role == "admin";
 
     public static IResult Problem(int status, string title, string? detail = null, List<string>? errors = null) =>

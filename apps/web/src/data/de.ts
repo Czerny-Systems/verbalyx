@@ -260,6 +260,22 @@ const vocabRows: VocabRow[] = [
   ["de-vocab-adjectives-22", "schmutzig", "", "dirty", "adjective", "B2", "Es ist sehr schmutzig.", "It is very dirty.", "adjectives"],
   ["de-vocab-adjectives-23", "nah", "", "near", "adjective", "C1", "Es ist sehr nah.", "It is very near.", "adjectives"],
   ["de-vocab-adjectives-24", "weit", "", "far", "adjective", "C1", "Es ist sehr weit.", "It is very far.", "adjectives"],
+  ["de-vocab-work-21", "die Rechenschaftspflicht", "", "duty of accountability", "noun", "C2", "Die Rechenschaftspflicht stärkt das öffentliche Vertrauen.", "Accountability strengthens public trust.", "work"],
+  ["de-vocab-work-22", "der Konsens", "", "consensus", "noun", "C2", "Nach monatelangen Verhandlungen erzielten sie einen Konsens.", "After months of negotiation, they reached a consensus.", "work"],
+  ["de-vocab-work-23", "die Verschwiegenheit", "", "confidentiality; discretion", "noun", "C2", "Sie behandelte die Angelegenheit mit absoluter Verschwiegenheit.", "She handled the matter with complete confidentiality.", "work"],
+  ["de-vocab-work-24", "die Ausschlussfrist", "", "strict preclusive deadline", "noun", "C2", "Die Ausschlussfrist endet am Freitag.", "The strict deadline ends on Friday.", "work"],
+  ["de-vocab-verbs-37", "für selbstverständlich halten", "", "to take for granted", "verb", "C2", "Halte seine Unterstützung nicht für selbstverständlich.", "Do not take his support for granted.", "verbs"],
+  ["de-vocab-verbs-38", "relativieren", "", "to qualify; to put into perspective", "verb", "C2", "Diese Behauptung sollte man relativieren.", "That claim should be qualified.", "verbs"],
+  ["de-vocab-verbs-39", "verzichten auf", "", "to do without; to forgo", "verb", "C2", "Auf diese Formalität können wir verzichten.", "We can do without that formality.", "verbs"],
+  ["de-vocab-verbs-40", "sich an etwas halten", "", "to abide by something", "verb", "C2", "Er muss sich an die Vereinbarung halten.", "He must abide by the agreement.", "verbs"],
+  ["de-vocab-adjectives-25", "unausweichlich", "", "unavoidable; inescapable", "adjective", "C2", "Das ist eine unausweichliche Verantwortung.", "That is an unavoidable responsibility.", "adjectives"],
+  ["de-vocab-adjectives-26", "eingehend", "", "in-depth; detailed", "adjective", "C2", "Sie legte einen eingehenden Bericht vor.", "She presented an in-depth report.", "adjectives"],
+  ["de-vocab-adjectives-27", "überzogen", "", "excessive; exorbitant", "adjective", "C2", "Die Kosten erwiesen sich als überzogen.", "The costs turned out to be excessive.", "adjectives"],
+  ["de-vocab-adjectives-28", "herzerwärmend", "", "heartwarming; endearing", "adjective", "C2", "Er bewahrt eine herzerwärmende Erinnerung an seine Kindheit.", "He keeps a heartwarming memory of his childhood.", "adjectives"],
+  ["de-vocab-emotions-15", "die Sehnsucht", "", "longing; yearning", "noun", "C2", "Sie verspürt Sehnsucht nach ihrer Heimat.", "She feels a longing for her homeland.", "emotions"],
+  ["de-vocab-emotions-16", "die Gelassenheit", "", "composure; serenity", "noun", "C2", "Er suchte Gelassenheit fernab vom Lärm.", "He sought composure away from the noise.", "emotions"],
+  ["de-vocab-emotions-17", "das Unbehagen", "", "unease; discomfort", "noun", "C2", "Die Nachricht löste tiefes Unbehagen aus.", "The news caused deep unease.", "emotions"],
+  ["de-vocab-emotions-18", "die Ausgelassenheit", "", "exuberance; high spirits", "noun", "C2", "Die Nachricht wurde mit Ausgelassenheit aufgenommen.", "The news was received with exuberance.", "emotions"],
 ];
 const vocab: Vocab[] = vocabRows.map(([id, word, roman, meaning, pos, level, example, exampleEn, category]) => ({
   id, word, ...(roman ? { roman } : {}), meaning, pos, level, example, exampleEn, category,
@@ -310,6 +326,8 @@ const phraseRows: PhraseRow[] = [
   ["de-phrase-40", "Besser spät als nie.", "", "Better late than never.", "wisdom", "B2"],
   ["de-phrase-41", "Taten sagen mehr als Worte.", "", "Actions speak louder than words.", "wisdom", "C1"],
   ["de-phrase-42", "Wissen ist Macht.", "", "Knowledge is power.", "wisdom", "C1"],
+  ["de-phrase-43", "Letzten Endes sprechen die Tatsachen für sich.", "", "At the end of the day, the facts speak for themselves.", "wisdom", "C2"],
+  ["de-phrase-44", "Man sollte die Kirche im Dorf lassen und die Verhältnismäßigkeit wahren.", "", "Do not exaggerate; keep a sense of proportion.", "opinion", "C2"],
 ];
 const phrases: Phrase[] = phraseRows.map(([id, text, roman, meaning, situation, level]) => ({
   id, text, ...(roman ? { roman } : {}), meaning, situation, level,

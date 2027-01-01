@@ -11,18 +11,27 @@ import { answerPlacement, buildPlacementPool, nextPlacementQuestion, placementRe
 import { listenOnce, speak, speechRecognitionAvailable, speechSynthesisAvailable } from './engine/speech';
 import { playClick, playClose, playCorrect, playFanfare, playWrong, setMuted, startSoundtrack, stopSoundtrack } from './engine/sound';
 import {
-  achievements, addMistake, awardXp, clearProgress, loadProgress, recordAnswer,
-  resolveMistake, saveProgress, type Progress,
+  achievements, addMistake, awardXp, clearProgress, loadProgress, needsOnboarding,
+  recordAnswer, resolveMistake, saveProgress, type Progress,
 } from './engine/storage';
+import {
+  AuthError, apiBaseUrl, clearSession, demoSignIn, fetchCurrentUser, loadSession,
+  loginAccount, logoutAccount, registerAccount, saveSession, updateDisplayName,
+  type AuthSession,
+} from './engine/auth';
+import {
+  notificationPermission, reminderDecision, requestReminderPermission, showDailyReminder,
+  type ReminderPermission,
+} from './engine/notifications';
 import { BarChart, Heatmap, Icon, LineChart, ProgressRing, SectionTitle } from './components/ui';
 
 export type View =
   | 'home' | 'path' | 'lesson' | 'review' | 'conversation' | 'grammar' | 'grammar-detail'
   | 'dictionary' | 'culture' | 'leagues' | 'placement' | 'profile' | 'achievements'
-  | 'mistakes' | 'phrasebook' | 'script' | 'settings';
+  | 'mistakes' | 'phrasebook' | 'script' | 'settings' | 'account';
 
 const VIEWS: View[] = ['home', 'path', 'lesson', 'review', 'conversation', 'grammar', 'grammar-detail',
-  'dictionary', 'culture', 'leagues', 'placement', 'profile', 'achievements', 'mistakes', 'phrasebook', 'script', 'settings'];
+  'dictionary', 'culture', 'leagues', 'placement', 'profile', 'achievements', 'mistakes', 'phrasebook', 'script', 'settings', 'account'];
 
 const NAV: { view: View; label: string; icon: string }[] = [
   { view: 'home', label: 'Home', icon: 'home' },
@@ -37,6 +46,7 @@ const NAV: { view: View; label: string; icon: string }[] = [
   { view: 'leagues', label: 'Leagues', icon: 'trophy' },
   { view: 'placement', label: 'Placement', icon: 'target' },
   { view: 'profile', label: 'Profile', icon: 'user' },
+  { view: 'account', label: 'Account', icon: 'user' },
 ];
 
 function initialView(): View {
@@ -94,6 +104,36 @@ export default function App() {
   const [scriptQuiz, setScriptQuiz] = useState<{ index: number; score: number; total: number; picked: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [soundtrackOn, setSoundtrackOn] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [copiedId, setCopiedId] = useState('');
+  const [scenePlaying, setScenePlaying] = useState(false);
+  const [apiStatus, setApiStatus] = useState<'checking' | 'online' | 'offline' | 'unconfigured'>('checking');
+  // First-run welcome: shown for a brand-new learner. A deep link (?view=…)
+  // goes straight to that view; ?onboarding=1 always shows the welcome.
+  const [onboardingStep, setOnboardingStep] = useState<number | null>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('onboarding') === '1') return 0;
+      if (params.get('view')) return null;
+    } catch { /* non-browser */ }
+    return needsOnboarding(progress) ? 0 : null;
+  });
+  const [onboardingLang, setOnboardingLang] = useState<LangCode>(progress.currentLang);
+  const [onboardingGoal, setOnboardingGoal] = useState(progress.settings.dailyGoalXp);
+  const onboardingHeadingRef = useRef<HTMLHeadingElement>(null);
+  const [session, setSession] = useState<AuthSession | null>(() => loadSession());
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authName, setAuthName] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [authNote, setAuthNote] = useState('');
+  const [nameDraft, setNameDraft] = useState('');
+  const [reminderPermission, setReminderPermission] = useState<ReminderPermission>(() => notificationPermission());
+  const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
+  const sceneTimers = useRef<number[]>([]);
+  const reminderAttemptDay = useRef('');
   const lessonSeed = useRef(1);
 
   const pack: LanguagePack = languageByCode(progress.currentLang);
@@ -109,7 +149,86 @@ export default function App() {
   const exercise: Exercise | null = lesson && !lesson.finished ? lesson.exercises[lesson.index] ?? null : null;
 
   useEffect(() => { saveProgress(progress); }, [progress]);
-  useEffect(() => { setMuted(!progress.settings.sound); }, [progress.settings.sound]);
+  useEffect(() => { setMuted(!progress.settings.sound); if (!progress.settings.sound && soundtrackOn) { stopSoundtrack(); setSoundtrackOn(false); } }, [progress.settings.sound]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    document.querySelector('.top-links button.is-active')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [view]);
+  useEffect(() => () => { sceneTimers.current.forEach((timer) => window.clearTimeout(timer)); }, []);
+  // Honest backend status: learning works on-device; the API is checked, never assumed.
+  useEffect(() => {
+    if (view !== 'settings' && view !== 'account') return;
+    const base = apiBaseUrl();
+    if (!base) { setApiStatus('unconfigured'); return; }
+    setApiStatus('checking');
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 4000);
+    fetch(`${base}/health`, { signal: controller.signal })
+      .then((r) => setApiStatus(r.ok ? 'online' : 'offline'))
+      .catch(() => setApiStatus('offline'))
+      .finally(() => window.clearTimeout(timer));
+    return () => { controller.abort(); window.clearTimeout(timer); };
+  }, [view]);
+  // Verify a stored session against the API once. The API's demo mode
+  // answers /auth/me as the seeded demo learner when a token is unknown,
+  // so a different user id back means this session is no longer valid.
+  useEffect(() => {
+    if (!session || !apiBaseUrl()) return;
+    let cancelled = false;
+    fetchCurrentUser(session.token)
+      .then((user) => {
+        if (cancelled) return;
+        if (user.id !== session.user.id) {
+          clearSession(); setSession(null);
+          setNotice('Your saved sign-in is no longer valid, so you have been signed out on this device. Your learning progress is untouched.');
+        } else if (user.displayName !== session.user.displayName || user.email !== session.user.email) {
+          const refreshed = { ...session, user };
+          saveSession(refreshed); setSession(refreshed);
+        }
+      })
+      .catch((error: unknown) => {
+        // Offline keeps the session (labelled unverified in Account);
+        // an explicit rejection ends it.
+        if (!cancelled && error instanceof AuthError && error.kind === 'rejected') {
+          clearSession(); setSession(null);
+          setNotice('Your saved sign-in was rejected by the Verbalyx API, so you have been signed out on this device.');
+        }
+      });
+    return () => { cancelled = true; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Daily-goal reminder: checked on load and once a minute while the app
+  // is open. There is no push server, so a closed app cannot be woken —
+  // the settings copy says so plainly.
+  useEffect(() => {
+    let cancelled = false;
+    const check = () => {
+      setReminderPermission(notificationPermission());
+      if (notificationPermission() !== 'granted') return;
+      if (reminderAttemptDay.current === todayKey()) return;
+      if (!reminderDecision(progress).due) return;
+      reminderAttemptDay.current = todayKey();
+      void showDailyReminder(progress).then((shown) => {
+        if (shown && !cancelled) {
+          update((p) => ({ ...p, settings: { ...p.settings, lastReminderDay: todayKey() } }));
+        }
+      });
+    };
+    check();
+    const timer = window.setInterval(check, 60_000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [progress]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Install prompt, when the browser offers one.
+  useEffect(() => {
+    const onPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as unknown as { prompt: () => Promise<void> });
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', onPrompt);
+  }, []);
+  // Move focus into the welcome flow as each step opens.
+  useEffect(() => {
+    if (onboardingStep !== null) onboardingHeadingRef.current?.focus();
+  }, [onboardingStep]);
   useEffect(() => {
     if (exercise?.kind === 'listening' && progress.settings.autoplayAudio && exercise.audioText && !verdict) {
       const t = window.setTimeout(() => speak(exercise.audioText!, pack.code, progress.settings.speechRate), 350);
@@ -118,6 +237,28 @@ export default function App() {
   }, [exercise?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const update = (fn: (p: Progress) => Progress) => setProgress((p) => fn(p));
+
+  // Speak, or say honestly that this device cannot.
+  function hear(text: string, code: LangCode = pack.code) {
+    if (!speak(text, code, progress.settings.speechRate)) {
+      setNotice('Text-to-speech is not available in this browser, so Verbalyx cannot play that audio here. The text is on screen to read aloud.');
+    }
+  }
+  async function copyText(id: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id); playClick();
+      window.setTimeout(() => setCopiedId((c) => (c === id ? '' : c)), 1800);
+    } catch {
+      setNotice('Copy was blocked by this browser. Long-press or select the phrase to copy it manually.');
+    }
+  }
+  function stopScene() {
+    sceneTimers.current.forEach((timer) => window.clearTimeout(timer));
+    sceneTimers.current = [];
+    try { window.speechSynthesis?.cancel(); } catch { /* noop */ }
+    setScenePlaying(false);
+  }
 
   function go(next: View) {
     setView(next);
@@ -139,6 +280,131 @@ export default function App() {
       url.searchParams.set('lang', code);
       window.history.replaceState(null, '', url.toString());
     } catch { /* noop */ }
+  }
+
+  /* ------------------------- Onboarding ------------------------- */
+  function finishOnboarding(next: View, startFirstLesson = false) {
+    update((p) => ({
+      ...p,
+      onboarded: true,
+      currentLang: onboardingLang,
+      settings: { ...p.settings, dailyGoalXp: onboardingGoal },
+    }));
+    setOnboardingStep(null);
+    playClick();
+    if (startFirstLesson) {
+      // Lesson generation reads the current pack, so switch language first
+      // and let the learner press start on the lesson view if it changed.
+      if (onboardingLang === pack.code) { startLesson(); return; }
+      go('lesson');
+      return;
+    }
+    go(next);
+  }
+  function skipOnboarding() {
+    update((p) => ({ ...p, onboarded: true }));
+    setOnboardingStep(null);
+    playClick();
+  }
+
+  /* ---------------------------- Account ---------------------------- */
+  const displayName = session?.user.displayName || progress.displayName;
+  function acceptSession(next: AuthSession, note: string) {
+    saveSession(next);
+    setSession(next);
+    setAuthPassword('');
+    setAuthError('');
+    setAuthNote(note);
+    if (next.user.displayName) {
+      update((p) => ({ ...p, displayName: next.user.displayName }));
+    }
+  }
+  function authFailure(error: unknown) {
+    setAuthError(error instanceof Error ? error.message : 'Something went wrong. Nothing was changed.');
+    setAuthNote('');
+  }
+  async function submitAuth() {
+    if (authBusy) return;
+    setAuthBusy(true); setAuthError(''); setAuthNote('');
+    try {
+      if (authMode === 'register') {
+        if (!authName.trim()) throw new Error('Please enter the name you would like Verbalyx to use.');
+        acceptSession(
+          await registerAccount({ email: authEmail, displayName: authName, password: authPassword }),
+          'Account created and signed in. Welcome to Verbalyx.',
+        );
+      } else {
+        acceptSession(
+          await loginAccount({ email: authEmail, password: authPassword }),
+          'Signed in. Welcome back.',
+        );
+      }
+    } catch (error) { authFailure(error); } finally { setAuthBusy(false); }
+  }
+  async function submitDemo() {
+    if (authBusy) return;
+    setAuthBusy(true); setAuthError(''); setAuthNote('');
+    try {
+      acceptSession(await demoSignIn(),
+        'Signed in with the demo account. It is a seeded demo learner, not a personal account.');
+    } catch (error) { authFailure(error); } finally { setAuthBusy(false); }
+  }
+  async function signOut() {
+    if (!session || authBusy) return;
+    setAuthBusy(true); setAuthError('');
+    let serverNote = 'Signed out.';
+    try {
+      await logoutAccount(session.token);
+    } catch {
+      serverNote = 'Signed out on this device. The Verbalyx API could not be reached, '
+        + 'so the session may remain valid on the server until it expires.';
+    } finally {
+      clearSession();
+      setSession(null);
+      setAuthBusy(false);
+      setAuthNote(serverNote);
+    }
+  }
+  async function saveDisplayName() {
+    const name = nameDraft.trim();
+    if (!name || authBusy) return;
+    setAuthBusy(true); setAuthError(''); setAuthNote('');
+    try {
+      if (session) {
+        const user = await updateDisplayName(session.token, name);
+        const refreshed = { ...session, user };
+        saveSession(refreshed); setSession(refreshed);
+        update((p) => ({ ...p, displayName: user.displayName }));
+        setAuthNote('Display name saved to your account.');
+      } else {
+        update((p) => ({ ...p, displayName: name }));
+        setAuthNote(apiBaseUrl()
+          ? 'Display name saved on this device. Sign in to keep it on your account.'
+          : 'Display name saved on this device.');
+      }
+      setNameDraft('');
+    } catch (error) { authFailure(error); } finally { setAuthBusy(false); }
+  }
+
+  /* --------------------------- Reminders --------------------------- */
+  async function toggleReminders(enabled: boolean) {
+    if (!enabled) {
+      update((p) => ({ ...p, settings: { ...p.settings, remindersEnabled: false } }));
+      return;
+    }
+    const permission = await requestReminderPermission();
+    setReminderPermission(permission);
+    if (permission === 'granted') {
+      update((p) => ({ ...p, settings: { ...p.settings, remindersEnabled: true } }));
+      setNotice('Daily reminders are on. Verbalyx will remind you here when you open the app after your chosen time with the goal unmet.');
+    } else if (permission === 'denied') {
+      setNotice('Notifications are blocked for Verbalyx in this browser, so reminders stay off. '
+        + 'Allow notifications in your browser site settings, then turn reminders on again.');
+    } else if (permission === 'unsupported') {
+      setNotice('This browser does not support notifications, so Verbalyx cannot send reminders here.');
+    } else {
+      setNotice('Notification permission was not granted, so reminders stay off.');
+    }
   }
 
   function resetAnswerState() {
@@ -180,7 +446,7 @@ export default function App() {
     });
     update((p) => {
       let next = recordAnswer(p, result.correct);
-      if (earned > 0) next = awardXp(next, earned);
+      next = awardXp(next, earned); // marks the active day even on a miss
       const existing = next.cards[exercise.sourceId] ?? createCard(exercise.sourceId);
       const grade = result.correct ? BUTTON_GRADES.good : result.close ? BUTTON_GRADES.hard : BUTTON_GRADES.again;
       next = { ...next, cards: { ...next.cards, [exercise.sourceId]: reviewCard(existing, grade) } };
@@ -273,7 +539,7 @@ export default function App() {
               <span>{wordOfDay.meaning} · {wordOfDay.example}</span>
             </div>
             <button className="icon-btn" aria-label={`Hear ${wordOfDay.word}`}
-              onClick={() => speak(wordOfDay.example, pack.code, progress.settings.speechRate)}>
+              onClick={() => hear(wordOfDay.example)}>
               <Icon name="sound" />
             </button>
           </div>
@@ -345,6 +611,7 @@ export default function App() {
             <div key={unit.id} className={`path-node-row offset-${i % 4}`}>
               <button className={`path-node ${done ? 'is-done' : ''} ${!unlocked ? 'is-locked' : ''}`}
                 disabled={!unlocked}
+                aria-label={`${unit.level} unit: ${unit.title}${done ? ', completed' : unlocked ? '' : ', locked. Finish earlier units to unlock.'}`}
                 onClick={() => startLesson(unit.id, unit.title, unit.vocabIds)}>
                 <span className="path-node-level">{unit.level}</span>
                 <Icon name={done ? 'check' : unlocked ? 'play' : 'star'} size={26} />
@@ -375,8 +642,8 @@ export default function App() {
       case 'fill-blank':
         return (
           <div className="choice-grid">
-            {exercise.choices!.map((choice) => (
-              <button key={choice} disabled={!!verdict}
+            {exercise.choices!.map((choice, choiceIndex) => (
+              <button key={`${choice}-${choiceIndex}`} disabled={!!verdict} aria-pressed={selected === choice}
                 className={`choice-btn ${selected === choice ? 'is-selected' : ''} ${verdict && choice === exercise.answer ? 'is-correct' : ''} ${verdict && selected === choice && choice !== exercise.answer ? 'is-wrong' : ''}`}
                 onClick={() => { setSelected(choice); playClick(); }}>
                 {choice}
@@ -392,14 +659,14 @@ export default function App() {
           <div className="matching-grid">
             <div className="matching-col">
               {exercise.pairs!.map((p) => (
-                <button key={p.left} disabled={matchedLefts.includes(p.left)}
+                <button key={p.left} disabled={matchedLefts.includes(p.left)} aria-pressed={matchLeft === p.left}
                   className={`choice-btn ${matchLeft === p.left ? 'is-selected' : ''} ${matchedLefts.includes(p.left) ? 'is-correct' : ''}`}
                   onClick={() => setMatchLeft(p.left)}>{p.left}</button>
               ))}
             </div>
             <div className="matching-col">
-              {rights.map((right) => (
-                <button key={right} disabled={matchedRights.includes(right)}
+              {rights.map((right, rightIndex) => (
+                <button key={`${right}-${rightIndex}`} disabled={matchedRights.includes(right)}
                   className={`choice-btn ${matchedRights.includes(right) ? 'is-correct' : ''} ${matchMiss === right ? 'is-wrong' : ''}`}
                   onClick={() => {
                     if (!matchLeft) return;
@@ -436,13 +703,14 @@ export default function App() {
       case 'listening':
         return (
           <div className="listen-block">
-            <button className="btn btn-gold btn-large" onClick={() => speak(exercise.audioText!, pack.code, progress.settings.speechRate)}>
+            <button className="btn btn-gold btn-large" onClick={() => hear(exercise.audioText!)}>
               <Icon name="sound" /> Play the {pack.name}
             </button>
             <button className="btn btn-ghost" onClick={() => speak(exercise.audioText!, pack.code, 0.6)}>Slow playback</button>
             <label className="field-label" htmlFor="dictation">Type exactly what you hear</label>
             <input id="dictation" className={`text-input ${feedbackClass}`} value={typed} disabled={!!verdict}
               onChange={(e) => setTyped(e.target.value)} placeholder={`Type in ${pack.name}…`}
+              onKeyDown={(e) => { if (e.key === 'Enter') (verdict ? nextExercise() : checkAnswer()); }}
               autoComplete="off" autoCapitalize="off" />
           </div>
         );
@@ -454,7 +722,7 @@ export default function App() {
               {progress.settings.showRomanization && exercise.hint && <span>{exercise.hint}</span>}
             </div>
             <div className="speak-actions">
-              <button className="btn" onClick={() => speak(exercise.audioText!, pack.code, progress.settings.speechRate)}>
+              <button className="btn" onClick={() => hear(exercise.audioText!)}>
                 <Icon name="sound" /> Hear it first
               </button>
               <button className={`btn btn-gold ${listening ? 'is-listening' : ''}`} onClick={speakAnswer} disabled={listening || !!verdict}>
@@ -469,6 +737,7 @@ export default function App() {
             <label className="field-label" htmlFor="transcript">Your transcript</label>
             <input id="transcript" className={`text-input ${feedbackClass}`} value={typed} disabled={!!verdict}
               onChange={(e) => setTyped(e.target.value)} placeholder="What you said will appear here…"
+              onKeyDown={(e) => { if (e.key === 'Enter') (verdict ? nextExercise() : checkAnswer()); }}
               autoComplete="off" autoCapitalize="off" />
           </div>
         );
@@ -524,7 +793,9 @@ export default function App() {
       <section className="lesson-shell">
         <div className="lesson-top">
           <button className="btn btn-ghost" onClick={() => go('path')}>Exit</button>
-          <div className="lesson-progress" role="progressbar" aria-valuenow={lesson.index + 1} aria-valuemax={lesson.exercises.length}>
+          <div className="lesson-progress" role="progressbar" aria-label="Lesson progress"
+            aria-valuemin={0} aria-valuenow={lesson.index + 1} aria-valuemax={lesson.exercises.length}
+            aria-valuetext={`Exercise ${lesson.index + 1} of ${lesson.exercises.length}`}>
             <span style={{ width: `${((lesson.index + (verdict ? 1 : 0)) / lesson.exercises.length) * 100}%` }} />
           </div>
           <span className="chip chip-gold"><Icon name="flame" size={15} /> {lesson.streak}</span>
@@ -536,11 +807,11 @@ export default function App() {
           {exercise!.hint && exercise!.kind !== 'speaking' && <p className="hint">{exercise!.hint}</p>}
           {renderExerciseBody()}
           {verdict && (
-            <div className={`feedback ${verdict.correct ? 'feedback-correct' : verdict.close ? 'feedback-close' : 'feedback-wrong'}`} role="status">
+            <div className={`feedback ${verdict.correct ? 'feedback-correct' : verdict.close ? 'feedback-close' : 'feedback-wrong'}`} role="status" aria-live="polite">
               <strong>{verdict.correct ? 'Correct — beautifully done.' : verdict.close ? 'So close — nearly there.' : 'Not quite. Here is the shape of it:'}</strong>
               <span>{exercise!.explanation}</span>
               {exercise!.audioText && (
-                <button className="btn btn-ghost" onClick={() => speak(exercise!.audioText!, pack.code, progress.settings.speechRate)}>
+                <button className="btn btn-ghost" onClick={() => hear(exercise!.audioText!)}>
                   <Icon name="sound" size={16} /> Hear it
                 </button>
               )}
@@ -548,11 +819,16 @@ export default function App() {
           )}
           <div className="lesson-actions">
             {!verdict
-              ? <button className="btn btn-gold btn-large" onClick={checkAnswer} disabled={!givenAnswer().trim()}>Check</button>
+              ? <button className="btn btn-gold btn-large" onClick={checkAnswer}
+                  disabled={!givenAnswer().trim() || (exercise!.kind === 'matching' && matched.length < (exercise!.pairs?.length ?? 0))}>
+                  {exercise!.kind === 'matching' && matched.length < (exercise!.pairs?.length ?? 0)
+                    ? `Match all ${exercise!.pairs?.length} pairs` : 'Check'}
+                </button>
               : <button className="btn btn-gold btn-large" onClick={nextExercise}>
                   {lesson.index + 1 >= lesson.exercises.length ? 'Finish lesson' : 'Continue'}
                 </button>}
           </div>
+          <p className="keyboard-hint">Keyboard: number keys choose an answer, Enter checks and continues.</p>
         </div>
       </section>
     );
@@ -596,20 +872,23 @@ export default function App() {
       {currentCard && currentCardContent ? (
         <section className="card review-card">
           <p className="eyebrow">{masteryLabel(currentCard)} · interval {currentCard.intervalDays} day{currentCard.intervalDays === 1 ? '' : 's'}</p>
-          <button className={`flashcard ${reviewFlipped ? 'is-flipped' : ''}`} onClick={() => setReviewFlipped(!reviewFlipped)}>
+          <button className={`flashcard ${reviewFlipped ? 'is-flipped' : ''}`} aria-pressed={reviewFlipped}
+            aria-label={reviewFlipped ? `Meaning revealed: ${currentCardContent.back}. Tap to hide.` : `Flashcard: ${currentCardContent.front}. Recall the meaning, then activate to reveal.`}
+            onClick={() => setReviewFlipped(!reviewFlipped)}>
             <span className="flashcard-front">{currentCardContent.front}</span>
             {progress.settings.showRomanization && currentCardContent.roman && <span className="roman">{currentCardContent.roman}</span>}
             {reviewFlipped
               ? <><span className="flashcard-back">{currentCardContent.back}</span><span className="flashcard-example">{currentCardContent.example}</span></>
               : <span className="flashcard-hint">Recall the meaning, then tap to reveal</span>}
           </button>
-          <button className="btn btn-ghost" onClick={() => speak(currentCardContent.front, pack.code, progress.settings.speechRate)}>
+          <button className="btn btn-ghost" onClick={() => hear(currentCardContent.front)}>
             <Icon name="sound" size={16} /> Hear it
           </button>
           {reviewFlipped && (
             <div className="grade-row">
-              {(['again', 'hard', 'good', 'easy'] as ReviewButton[]).map((b) => (
-                <button key={b} className={`btn grade-btn grade-${b}`} onClick={() => gradeReview(b)}>
+              {(['again', 'hard', 'good', 'easy'] as ReviewButton[]).map((b, gradeIndex) => (
+                <button key={b} className={`btn grade-btn grade-${b}`} onClick={() => gradeReview(b)}
+                  aria-label={`Grade ${b} (keyboard ${gradeIndex + 1})`}>
                   {b[0].toUpperCase() + b.slice(1)}
                   <span>{b === 'again' ? '10 min' : b === 'hard' ? 'short' : b === 'good' ? 'standard' : 'long'}</span>
                 </button>
@@ -640,13 +919,16 @@ export default function App() {
 
   /* --------------------------- CONVERSATION --------------------------- */
   const dialogue = pack.dialogues.find((d) => d.id === dialogueId) ?? pack.dialogues[0];
+  const speakers = [...new Set(dialogue.lines.map((l) => l.speaker))];
+  const partnerSpeaker = speakers[1] ?? speakers[0];
   const renderConversation = () => (
     <>
       <SectionTitle eyebrow="Guided dialogue" title="Conversation studio" />
       <div className="dialogue-picker">
         {pack.dialogues.map((d) => (
           <button key={d.id} className={`dialogue-chip ${d.id === dialogue.id ? 'is-active' : ''}`}
-            onClick={() => { setDialogueId(d.id); setRevealedLines([]); }}>
+            aria-pressed={d.id === dialogue.id}
+            onClick={() => { stopScene(); setDialogueId(d.id); setRevealedLines([]); }}>
             <strong>{d.title}</strong><span>{d.scenario} · {d.level}</span>
           </button>
         ))}
@@ -658,19 +940,27 @@ export default function App() {
         </label>
         <label className="toggle-label">
           <input type="checkbox" checked={roleplay} onChange={(e) => { setRoleplay(e.target.checked); setRevealedLines([]); }} />
-          Role-play: I am speaker B
+          Role-play: I am {partnerSpeaker}
         </label>
-        <button className="btn" onClick={() => dialogue.lines.forEach((line, i) => {
-          window.setTimeout(() => speak(line.text, pack.code, progress.settings.speechRate), i * 2600);
-        })}><Icon name="play" size={16} /> Play whole scene</button>
+        {scenePlaying
+          ? <button className="btn btn-gold" onClick={stopScene}>Stop scene</button>
+          : <button className="btn" onClick={() => {
+              if (!speechSynthesisAvailable()) { setNotice('Text-to-speech is not available in this browser, so the scene cannot be played aloud here.'); return; }
+              setScenePlaying(true);
+              dialogue.lines.forEach((line, i) => {
+                sceneTimers.current.push(window.setTimeout(
+                  () => speak(line.text, pack.code, progress.settings.speechRate), i * 2600));
+              });
+              sceneTimers.current.push(window.setTimeout(() => setScenePlaying(false), dialogue.lines.length * 2600));
+            }}><Icon name="play" size={16} /> Play whole scene</button>}
       </div>
       <section className="chat-scene card">
         {dialogue.lines.map((line, i) => {
-          const mine = roleplay && line.speaker === 'B';
+          const mine = roleplay && line.speaker === partnerSpeaker;
           const hidden = mine && !revealedLines.includes(i);
           return (
-            <div key={i} className={`chat-row ${line.speaker === 'B' ? 'chat-right' : ''}`}>
-              <span className="chat-avatar">{line.speaker}</span>
+            <div key={i} className={`chat-row ${line.speaker === partnerSpeaker ? 'chat-right' : ''}`}>
+              <span className="chat-avatar" aria-hidden="true">{[...line.speaker][0]}</span>
               <div className="chat-bubble">
                 {hidden ? (
                   <>
@@ -686,7 +976,7 @@ export default function App() {
                 )}
               </div>
               <button className="icon-btn" aria-label="Hear this line"
-                onClick={() => speak(line.text, pack.code, progress.settings.speechRate)}>
+                onClick={() => hear(line.text)}>
                 <Icon name="sound" size={18} />
               </button>
             </div>
@@ -748,7 +1038,7 @@ export default function App() {
           <SectionTitle eyebrow="Conjugation" title="Verb tables" />
           <div className="verb-grid">
             {pack.verbs.map((table) => (
-              <article key={table.verb} className="card verb-card">
+              <article key={`${table.verb}-${table.tense}`} className="card verb-card">
                 <h3>{table.verb} <span>· {table.meaning} · {table.tense}</span></h3>
                 <table>
                   <tbody>
@@ -777,7 +1067,7 @@ export default function App() {
         {grammarLesson.examples.map((ex, i) => (
           <div key={i} className="example-row">
             <div><strong>{ex.text}</strong><span>{ex.meaning}</span></div>
-            <button className="icon-btn" aria-label="Hear example" onClick={() => speak(ex.text, pack.code, progress.settings.speechRate)}>
+            <button className="icon-btn" aria-label="Hear example" onClick={() => hear(ex.text)}>
               <Icon name="sound" size={18} />
             </button>
           </div>
@@ -786,7 +1076,11 @@ export default function App() {
         <ul className="mistake-list">{grammarLesson.mistakes.map((m, i) => <li key={i}>{m}</li>)}</ul>
         <h3>Culture behind the grammar</h3><p>{grammarLesson.culture}</p>
         <h3>Practice</h3>
-        <GrammarPractice key={grammarLesson.id} lesson={grammarLesson} onCorrect={() => update((p) => awardXp(recordAnswer(p, true), 6))} />
+        <GrammarPractice key={grammarLesson.id} lesson={grammarLesson} onCorrect={() => update((p) => (
+          p.grammarPracticeDone.includes(grammarLesson.id)
+            ? recordAnswer(p, true)
+            : awardXp({ ...recordAnswer(p, true), grammarPracticeDone: [...p.grammarPracticeDone, grammarLesson.id] }, 6)
+        ))} />
         <button className="btn btn-gold" onClick={() => startLesson()}>Drill it in a lesson</button>
       </article>
     </>
@@ -826,7 +1120,7 @@ export default function App() {
                 <div className="dict-top">
                   <strong className="dict-word">{v.word}</strong>
                   <button className="icon-btn" aria-label={`Hear ${v.word}`}
-                    onClick={() => speak(v.word, pack.code, progress.settings.speechRate)}>
+                    onClick={() => hear(v.word)}>
                     <Icon name="sound" size={18} />
                   </button>
                 </div>
@@ -870,7 +1164,7 @@ export default function App() {
         {pack.phrases.slice(0, 6).map((p) => (
           <div key={p.id} className="example-row">
             <div><strong>{p.text}</strong><span>{p.meaning} · {p.situation}</span></div>
-            <button className="icon-btn" aria-label="Hear phrase" onClick={() => speak(p.text, pack.code, progress.settings.speechRate)}>
+            <button className="icon-btn" aria-label="Hear phrase" onClick={() => hear(p.text)}>
               <Icon name="sound" size={18} />
             </button>
           </div>
@@ -936,6 +1230,7 @@ export default function App() {
         <div className="leagues-layout">
           <section className="card">
             <h3>Standings</h3>
+            <p className="lede">Practice standings against demo rivals until live leagues launch — your XP and league are real.</p>
             <ol className="league-table">
               {table.map((row, i) => (
                 <li key={row.name} className={row.you ? 'is-you' : ''}>
@@ -972,8 +1267,8 @@ export default function App() {
                 {duel.mode === 'pass' && <p className="eyebrow">Player {(duel.index % 2) + 1}, your turn — pass the device</p>}
                 <h4 className="lesson-prompt">{duel.questions[duel.index].prompt}</h4>
                 <div className="choice-grid">
-                  {duel.questions[duel.index].choices!.map((choice) => (
-                    <button key={choice} disabled={duel.revealed}
+                  {duel.questions[duel.index].choices!.map((choice, choiceIndex) => (
+                    <button key={`${choice}-${choiceIndex}`} disabled={duel.revealed}
                       className={`choice-btn ${duel.revealed && choice === duel.questions[duel.index].answer ? 'is-correct' : ''} ${duel.revealed && duel.selected === choice && choice !== duel.questions[duel.index].answer ? 'is-wrong' : ''}`}
                       onClick={() => answerDuel(choice)}>{choice}</button>
                   ))}
@@ -1014,6 +1309,57 @@ export default function App() {
   const placementPool = useMemo(() => buildPlacementPool(pack, 2026), [pack]);
   const placementQuestion = placement ? nextPlacementQuestion(placementPool, placement) : null;
   const placementDone = placement !== null && placement.asked.length >= 12;
+  // Keyboard lesson flow: 1-9 chooses, Enter checks/continues, Escape
+  // leaves the welcome flow. Typing in a field is never intercepted, and
+  // Enter on a focused button keeps its native behaviour.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (onboardingStep !== null) {
+        if (event.key === 'Escape') skipOnboarding();
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA'
+        || target.tagName === 'SELECT' || target.isContentEditable)) return;
+      const digit = /^[1-9]$/.test(event.key) ? Number(event.key) - 1 : -1;
+      if (view === 'lesson' && exercise && !verdict && digit >= 0
+        && (exercise.kind === 'choice' || exercise.kind === 'fill-blank')) {
+        const choice = exercise.choices?.[digit];
+        if (choice) { setSelected(choice); playClick(); }
+        return;
+      }
+      if (view === 'placement' && placement && !placementDone && placementQuestion && digit >= 0) {
+        const choice = placementQuestion.choices[digit];
+        if (choice) setPlacementSelected(choice);
+        return;
+      }
+      if (view === 'leagues' && duel && !duel.finished && !duel.revealed && digit >= 0) {
+        const choice = duel.questions[duel.index]?.choices?.[digit];
+        if (choice) answerDuel(choice);
+        return;
+      }
+      if (view === 'review' && reviewFlipped && digit >= 0 && digit < 4) {
+        gradeReview((['again', 'hard', 'good', 'easy'] as ReviewButton[])[digit]);
+        return;
+      }
+      if (event.key !== 'Enter' || (target && (target.tagName === 'BUTTON' || target.tagName === 'A'))) return;
+      if (view === 'lesson' && lesson && !lesson.finished) {
+        if (verdict) nextExercise();
+        else if (givenAnswer().trim()) checkAnswer();
+      } else if (view === 'placement' && placement && !placementDone && placementQuestion && placementSelected) {
+        const correct = placementSelected === placementQuestion.answer;
+        if (correct) playCorrect(); else playWrong();
+        setPlacement(answerPlacement(placement, placementQuestion, correct));
+        setPlacementSelected('');
+      } else if (view === 'review' && currentCard && !reviewFlipped) {
+        setReviewFlipped(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   const renderPlacement = () => (
     <>
       <SectionTitle eyebrow={`${pack.name} placement`} title="Find your level" />
@@ -1033,8 +1379,9 @@ export default function App() {
           <p className="eyebrow">Question {placement.asked.length + 1} of 12 · probing {placementQuestion.level}</p>
           <h2 className="lesson-prompt">{placementQuestion.prompt}</h2>
           <div className="choice-grid">
-            {placementQuestion.choices.map((choice) => (
-              <button key={choice} className={`choice-btn ${placementSelected === choice ? 'is-selected' : ''}`}
+            {placementQuestion.choices.map((choice, choiceIndex) => (
+              <button key={`${choice}-${choiceIndex}`} className={`choice-btn ${placementSelected === choice ? 'is-selected' : ''}`}
+                aria-pressed={placementSelected === choice}
                 onClick={() => setPlacementSelected(choice)}>{choice}</button>
             ))}
           </div>
@@ -1079,8 +1426,14 @@ export default function App() {
     const overall = accuracy(progress.answersCorrect, progress.answersTotal);
     return (
       <>
-        <SectionTitle eyebrow="Your analytics" title="The shape of your progress">
-          <button className="btn btn-ghost" onClick={() => go('achievements')}>Achievements</button>
+        <SectionTitle eyebrow="Your analytics"
+          title={displayName ? `The shape of your progress, ${displayName}` : 'The shape of your progress'}>
+          <span className="hero-actions profile-actions">
+            <button className="btn btn-ghost" onClick={() => go('account')}>
+              {session ? 'My account' : 'Sign in'}
+            </button>
+            <button className="btn btn-ghost" onClick={() => go('achievements')}>Achievements</button>
+          </span>
         </SectionTitle>
         <div className="profile-hero card">
           <ProgressRing value={level.progress} size={118} label={`Lv ${level.level}`} sub={`${level.intoLevel}/${level.levelSize} XP`} />
@@ -1114,7 +1467,8 @@ export default function App() {
           <SectionTitle eyebrow="All languages" title="Your eight doors" />
           <div className="lang-grid">
             {LANGUAGES.map((l) => (
-              <button key={l.code} className={`lang-card ${l.code === pack.code ? 'is-active' : ''}`} onClick={() => chooseLanguage(l.code)}>
+              <button key={l.code} className={`lang-card ${l.code === pack.code ? 'is-active' : ''}`}
+                aria-pressed={l.code === pack.code} onClick={() => chooseLanguage(l.code)}>
                 <span className="lang-badge">{l.flagLabel}</span>
                 <strong>{l.name}</strong>
                 <span className="lang-meta">{progress.placementLevel[l.code] ? `Placed ${progress.placementLevel[l.code]}` : 'Not placed yet'}</span>
@@ -1174,7 +1528,7 @@ export default function App() {
               <p className="mistake-given">You said: <span>{m.given || '—'}</span></p>
               <p className="mistake-expected">Say: <strong>{m.expected}</strong></p>
               <div className="hero-actions">
-                <button className="btn" onClick={() => speak(m.expected, m.lang, progress.settings.speechRate)}>
+                <button className="btn" onClick={() => hear(m.expected, m.lang)}>
                   <Icon name="sound" size={16} /> Hear it
                 </button>
                 <button className="btn btn-gold" onClick={() => {
@@ -1210,10 +1564,11 @@ export default function App() {
               <span>{p.meaning}</span>
               <div className="chip-row"><span className="chip">{p.situation}</span><span className="chip">{p.level}</span></div>
               <div className="hero-actions">
-                <button className="btn" onClick={() => speak(p.text, pack.code, progress.settings.speechRate)}>
+                <button className="btn" onClick={() => hear(p.text)}>
                   <Icon name="sound" size={16} /> Hear
                 </button>
-                <button className="btn btn-ghost" onClick={() => { void navigator.clipboard?.writeText(p.text); playClick(); }}>Copy</button>
+                <button className={`btn btn-ghost ${copiedId === p.id ? 'copy-done' : ''}`}
+                  onClick={() => void copyText(p.id, p.text)}>{copiedId === p.id ? 'Copied ✓' : 'Copy'}</button>
               </div>
             </article>
           ))}
@@ -1227,8 +1582,10 @@ export default function App() {
   const renderScript = () => {
     const quizItem = scriptQuiz ? scriptItems[scriptQuiz.index % scriptItems.length] : null;
     const quizChoices = quizItem
-      ? shuffle([quizItem.roman, ...scriptItems.filter((s) => s !== quizItem).slice(0, 3).map((s) => s.roman)],
-          mulberry32(scriptQuiz!.index * 97 + 13))
+      ? shuffle([quizItem.roman,
+          ...shuffle([...new Set(scriptItems.map((s) => s.roman))].filter((r) => r !== quizItem.roman),
+            mulberry32(scriptQuiz!.index * 97 + 13)).slice(0, 3)],
+          mulberry32(scriptQuiz!.index * 131 + 7))
       : [];
     return (
       <>
@@ -1236,7 +1593,8 @@ export default function App() {
         <p className="lede">Learn each character’s sound and shape, then test yourself. Tap any character to hear its example.</p>
         <div className="script-grid">
           {scriptItems.map((item) => (
-            <button key={item.char} className="script-card" onClick={() => speak(item.example, pack.code, progress.settings.speechRate)}>
+            <button key={item.char} className="script-card" onClick={() => hear(item.example)}
+              aria-label={`${item.char}, read ${item.roman}. Hear the example: ${item.example}`}>
               <span className="script-char">{item.char}</span>
               <strong>{item.roman}</strong>
               <span>{item.sound}</span>
@@ -1257,12 +1615,18 @@ export default function App() {
               <div className="script-quiz-char">{quizItem.char}</div>
               <p>How is this character read?</p>
               <div className="choice-grid">
-                {quizChoices.map((choice) => (
-                  <button key={choice} disabled={!!scriptQuiz.picked}
+                {quizChoices.map((choice, choiceIndex) => (
+                  <button key={`${choice}-${choiceIndex}`} disabled={!!scriptQuiz.picked}
                     className={`choice-btn ${scriptQuiz.picked && choice === quizItem.roman ? 'is-correct' : ''} ${scriptQuiz.picked === choice && choice !== quizItem.roman ? 'is-wrong' : ''}`}
                     onClick={() => {
                       const correct = choice === quizItem.roman;
-                      if (correct) { playCorrect(); update((p) => awardXp(p, 4)); } else playWrong();
+                      if (correct) {
+                        playCorrect();
+                        const key = `${pack.code}:${quizItem.char}`;
+                        update((p) => (p.scriptMastered.includes(key)
+                          ? p
+                          : awardXp({ ...p, scriptMastered: [...p.scriptMastered, key] }, 4)));
+                      } else playWrong();
                       setScriptQuiz({ ...scriptQuiz, picked: choice, score: scriptQuiz.score + (correct ? 1 : 0), total: scriptQuiz.total + 1 });
                     }}>{choice}</button>
                 ))}
@@ -1282,7 +1646,135 @@ export default function App() {
     );
   };
 
-  /* ------------------------------ SETTINGS ---------------------------- */
+  /* ------------------------------ ACCOUNT ----------------------------- */
+  const renderAccount = () => {
+    const configured = apiBaseUrl() !== null;
+    return (
+      <>
+        <SectionTitle eyebrow="Your account" title={session ? `Welcome, ${displayName || 'learner'}` : 'Sign in to Verbalyx'}>
+          <span className={`chip ${apiStatus === 'online' ? 'chip-gold' : ''}`}>
+            {apiStatus === 'checking' ? 'Checking API' : apiStatus === 'online' ? 'API online'
+              : apiStatus === 'offline' ? 'API offline' : 'On-device only'}
+          </span>
+        </SectionTitle>
+
+        {authError && <div className="notice-banner notice-error" role="alert"><span>{authError}</span></div>}
+        {authNote && <div className="notice-banner" role="status"><span>{authNote}</span></div>}
+
+        {session ? (
+          <section className="card account-card">
+            <div className="account-identity">
+              <span className="account-avatar" aria-hidden="true">{(displayName || session.user.email || 'V')[0].toUpperCase()}</span>
+              <div>
+                <strong>{displayName || 'Verbalyx learner'}</strong>
+                <span>{session.user.email}</span>
+                <span className="chip-row">
+                  <span className="chip chip-gold">Signed in</span>
+                  {session.user.isDemoSeed && <span className="chip">Demo account</span>}
+                  {session.authMode === 'demo' && <span className="chip">Demo auth</span>}
+                </span>
+              </div>
+            </div>
+            {session.user.isDemoSeed && (
+              <p className="honest-note">This is the seeded demo learner provided by the Verbalyx API,
+                not a personal account. Register with your own email for an account that is yours.</p>
+            )}
+            <p className="honest-note">Your XP, streaks and review cards are saved on this device.
+              Signing in identifies you to the Verbalyx API; it does not move or merge on-device
+              progress, so nothing here can silently overwrite your learning.</p>
+            <form className="auth-form" onSubmit={(e) => { e.preventDefault(); void saveDisplayName(); }}>
+              <label className="field-label" htmlFor="account-display-name">Display name</label>
+              <div className="auth-inline">
+                <input id="account-display-name" className="text-input" value={nameDraft}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  placeholder={displayName || 'What should Verbalyx call you?'}
+                  autoComplete="name" maxLength={80} />
+                <button className="btn btn-gold" type="submit" disabled={authBusy || !nameDraft.trim()}>
+                  {authBusy ? 'Saving…' : 'Save name'}
+                </button>
+              </div>
+            </form>
+            <div className="hero-actions">
+              <button className="btn" onClick={() => void signOut()} disabled={authBusy}>
+                {authBusy ? 'Signing out…' : 'Sign out'}
+              </button>
+              <button className="btn btn-ghost" onClick={() => go('profile')}>View my progress</button>
+            </div>
+          </section>
+        ) : configured ? (
+          <section className="card account-card">
+            <div className="auth-tabs" role="group" aria-label="Sign in or create an account">
+              <button className={`btn ${authMode === 'login' ? 'btn-gold' : ''}`} aria-pressed={authMode === 'login'}
+                onClick={() => { setAuthMode('login'); setAuthError(''); }}>Sign in</button>
+              <button className={`btn ${authMode === 'register' ? 'btn-gold' : ''}`} aria-pressed={authMode === 'register'}
+                onClick={() => { setAuthMode('register'); setAuthError(''); }}>Create account</button>
+            </div>
+            <form className="auth-form" onSubmit={(e) => { e.preventDefault(); void submitAuth(); }}>
+              {authMode === 'register' && (
+                <>
+                  <label className="field-label" htmlFor="auth-name">Display name</label>
+                  <input id="auth-name" className="text-input" value={authName}
+                    onChange={(e) => setAuthName(e.target.value)} placeholder="What should Verbalyx call you?"
+                    autoComplete="name" maxLength={80} required />
+                </>
+              )}
+              <label className="field-label" htmlFor="auth-email">Email</label>
+              <input id="auth-email" className="text-input" type="email" value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)} placeholder="you@example.com"
+                autoComplete="email" required />
+              <label className="field-label" htmlFor="auth-password">Password</label>
+              <input id="auth-password" className="text-input" type="password" value={authPassword}
+                onChange={(e) => setAuthPassword(e.target.value)}
+                placeholder={authMode === 'register' ? 'At least 8 characters' : 'Your password'}
+                autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
+                minLength={authMode === 'register' ? 8 : undefined} required />
+              <button className="btn btn-gold btn-large auth-submit" type="submit" disabled={authBusy}>
+                {authBusy ? 'One moment…' : authMode === 'register' ? 'Create my account' : 'Sign in'}
+              </button>
+            </form>
+            <div className="auth-divider" aria-hidden="true"><span>or</span></div>
+            <button className="btn btn-large auth-submit" onClick={() => void submitDemo()} disabled={authBusy}>
+              Try the demo account
+            </button>
+            <p className="honest-note">The demo account is a seeded demo learner on the Verbalyx API,
+              labelled as demo wherever it appears. Prefer to stay local? Close this page and keep
+              learning — every lesson, review and streak works on this device without an account.</p>
+          </section>
+        ) : (
+          <section className="card account-card">
+            <h3>Local-only mode</h3>
+            <p className="honest-note">This build of Verbalyx has no API configured, so there is no
+              account to sign in to here — and Verbalyx will not pretend otherwise. Everything that
+              matters still works: all eight languages, lessons, spaced review, streaks and
+              analytics, saved on this device. When an API is configured for this build, sign-in,
+              registration and the demo account will appear on this page.</p>
+          </section>
+        )}
+
+        {!session && (
+          <section className="card account-card">
+            <h3>What Verbalyx calls you</h3>
+            <p className="honest-note">{displayName
+              ? `Currently “${displayName}”, shown in your profile and settings.`
+              : 'Set a display name for your profile and settings. It stays on this device until you sign in.'}</p>
+            <form className="auth-form" onSubmit={(e) => { e.preventDefault(); void saveDisplayName(); }}>
+              <label className="field-label" htmlFor="local-display-name">Display name</label>
+              <div className="auth-inline">
+                <input id="local-display-name" className="text-input" value={nameDraft}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  placeholder={displayName || 'Your name'} autoComplete="name" maxLength={80} />
+                <button className="btn btn-gold" type="submit" disabled={authBusy || !nameDraft.trim()}>
+                  {authBusy ? 'Saving…' : 'Save name'}
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
+      </>
+    );
+  };
+
+  /* ----------------------------- SETTINGS ---------------------------- */
   const renderSettings = () => {
     const s = progress.settings;
     const set = (patch: Partial<Progress['settings']>) => update((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
@@ -1321,7 +1813,9 @@ export default function App() {
             <span><strong>Soundtrack</strong><small>A generated emerald pad, composed live by WebAudio</small></span>
             <button className="btn" onClick={() => {
               if (soundtrackOn) { stopSoundtrack(); setSoundtrackOn(false); }
-              else setSoundtrackOn(startSoundtrack());
+              else if (!progress.settings.sound) setNotice('Sound effects are off in Settings — turn them on to hear the soundtrack.');
+              else if (!startSoundtrack()) setNotice('Audio could not start in this browser, so the soundtrack cannot play here.');
+              else setSoundtrackOn(true);
             }}>{soundtrackOn ? 'Stop soundtrack' : 'Play soundtrack'}</button>
           </div>
           <div className="setting-row">
@@ -1331,12 +1825,76 @@ export default function App() {
                 Recognition: {speechRecognitionAvailable() ? 'available' : 'not available — typed transcript scoring is used instead'}
               </small></span>
           </div>
+          <div className="setting-row">
+            <span><strong>Verbalyx API</strong>
+              <small>{apiStatus === 'checking' ? 'Checking the configured API…'
+                : apiStatus === 'online' ? 'API online. Learning progress on this device stays saved locally.'
+                : apiStatus === 'offline' ? 'API unreachable right now. Learning continues fully on this device; nothing is lost.'
+                : 'No API configured for this build. Learning works fully on this device and progress is saved locally.'}</small></span>
+            <span className={`chip ${apiStatus === 'online' ? 'chip-gold' : ''}`}>
+              {apiStatus === 'checking' ? 'Checking' : apiStatus === 'online' ? 'Online' : apiStatus === 'offline' ? 'Offline' : 'On-device'}
+            </span>
+          </div>
+          <div className="setting-row">
+            <span><strong>Account</strong>
+              <small>{session
+                ? `Signed in as ${displayName || session.user.email}${session.user.isDemoSeed ? ' (demo account)' : ''}`
+                : displayName ? `On this device as ${displayName} — not signed in`
+                : 'Not signed in. Learning works fully on this device.'}</small></span>
+            <button className="btn" onClick={() => go('account')}>{session ? 'Manage account' : 'Sign in'}</button>
+          </div>
+          <label className="setting-row">
+            <span><strong>Daily goal reminder</strong>
+              <small>{reminderPermission === 'unsupported'
+                ? 'Notifications are not supported in this browser.'
+                : reminderPermission === 'denied'
+                  ? 'Notifications are blocked in your browser site settings, so reminders cannot show.'
+                  : 'A gentle nudge when you open Verbalyx after your chosen time with the daily goal unmet. '
+                    + 'There is no push server, so a closed app cannot be woken — reminders appear on open, and while the app stays open.'}</small></span>
+            <input type="checkbox" checked={s.remindersEnabled}
+              disabled={reminderPermission === 'unsupported'}
+              onChange={(e) => void toggleReminders(e.target.checked)}
+              aria-label="Daily goal reminder" />
+          </label>
+          <label className="setting-row">
+            <span><strong>Reminder time</strong><small>Earliest local time a reminder may show, once a day</small></span>
+            <input type="time" value={s.reminderTime}
+              onChange={(e) => set({ reminderTime: e.target.value || '19:00' })}
+              aria-label="Reminder time" />
+          </label>
+          {s.remindersEnabled && reminderPermission === 'granted' && (
+            <div className="setting-row">
+              <span><strong>Test reminder</strong><small>See exactly what the daily reminder looks like</small></span>
+              <button className="btn" onClick={() => {
+                void showDailyReminder(progress).then((shown) => {
+                  if (!shown) setNotice('The reminder could not be shown. Check notification permission for Verbalyx in your browser.');
+                });
+              }}>Send test</button>
+            </div>
+          )}
+          <div className="setting-row">
+            <span><strong>Install Verbalyx</strong>
+              <small>{installPrompt
+                ? 'Add Verbalyx to your home screen for a full-screen app that opens offline.'
+                : 'Verbalyx is installable from your browser menu (“Add to Home Screen” / “Install app”) where supported, and opens offline once visited.'}</small></span>
+            {installPrompt && (
+              <button className="btn btn-gold" onClick={() => {
+                void installPrompt.prompt().then(() => setInstallPrompt(null)).catch(() => setInstallPrompt(null));
+              }}>Install</button>
+            )}
+          </div>
+          <div className="setting-row">
+            <span><strong>Welcome tour</strong><small>Replay the first-run introduction, language and goal choices</small></span>
+            <button className="btn" onClick={() => {
+              setOnboardingLang(pack.code); setOnboardingGoal(s.dailyGoalXp); setOnboardingStep(0);
+            }}>Replay</button>
+          </div>
           <div className="setting-row danger-row">
             <span><strong>Reset progress</strong><small>XP, streaks, cards and mistakes on this device</small></span>
             {!confirmReset
               ? <button className="btn" onClick={() => setConfirmReset(true)}>Reset…</button>
               : <span className="hero-actions">
-                  <button className="btn btn-gold" onClick={() => { setProgress(clearProgress()); setConfirmReset(false); go('home'); }}>Yes, reset everything</button>
+                  <button className="btn btn-gold" onClick={() => { setProgress(clearProgress()); setConfirmReset(false); setOnboardingStep(0); go('home'); }}>Yes, reset everything</button>
                   <button className="btn" onClick={() => setConfirmReset(false)}>Keep my progress</button>
                 </span>}
           </div>
@@ -1350,11 +1908,122 @@ export default function App() {
     conversation: renderConversation, grammar: renderGrammar, 'grammar-detail': renderGrammarDetail,
     dictionary: renderDictionary, culture: renderCulture, leagues: renderLeagues,
     placement: renderPlacement, profile: renderProfile, achievements: renderAchievements,
-    mistakes: renderMistakes, phrasebook: renderPhrasebook, script: renderScript, settings: renderSettings,
+    mistakes: renderMistakes, phrasebook: renderPhrasebook, script: renderScript, settings: renderSettings, account: renderAccount,
+  };
+
+  /* ---------------------------- ONBOARDING ---------------------------- */
+  const onboardingGoals: [number, string, string][] = [
+    [20, 'Gentle', 'About five calm minutes a day'],
+    [50, 'Steady', 'The classic daily rhythm'],
+    [100, 'Committed', 'Serious momentum, every day'],
+    [150, 'Immersed', 'For the beautifully obsessed'],
+  ];
+  const renderOnboarding = () => {
+    if (onboardingStep === null) return null;
+    const stepTitles = ['Welcome to Verbalyx', 'Choose your language', 'Set your daily goal', 'Where shall we begin?'];
+    return (
+      <div className="onboarding-backdrop">
+        <section className="onboarding-card card" role="dialog" aria-modal="true"
+          aria-labelledby="onboarding-title" aria-describedby="onboarding-step-note">
+          <div className="onboarding-top">
+            <span className="brand-mark" aria-hidden="true">V</span>
+            <div className="onboarding-dots" aria-hidden="true">
+              {stepTitles.map((title, i) => (
+                <span key={title} className={i <= onboardingStep ? 'is-done' : ''} />
+              ))}
+            </div>
+            <button className="btn btn-ghost" onClick={skipOnboarding}>Skip</button>
+          </div>
+          <p className="eyebrow" id="onboarding-step-note">Step {onboardingStep + 1} of {stepTitles.length}</p>
+          <h2 id="onboarding-title" ref={onboardingHeadingRef} tabIndex={-1}>{stepTitles[onboardingStep]}</h2>
+
+          {onboardingStep === 0 && (
+            <>
+              <p className="lede">Speak the world, beautifully. Eight languages, real conversation
+                from the first minute, and a memory engine that brings every word back exactly
+                when you are about to forget it.</p>
+              <ul className="onboarding-points">
+                <li><Icon name="mic" size={18} /> Listening, speaking, typing and translation in every lesson</li>
+                <li><Icon name="review" size={18} /> Spaced repetition scheduled around your forgetting curve</li>
+                <li><Icon name="path" size={18} /> A CEFR course path from first greetings to near-native polish</li>
+              </ul>
+              <p className="honest-note">No account needed: your progress is saved on this device,
+                and Verbalyx works offline once it has loaded.</p>
+            </>
+          )}
+
+          {onboardingStep === 1 && (
+            <div className="onboarding-langs" role="group" aria-label="Choose your language">
+              {LANGUAGES.map((l) => (
+                <button key={l.code} className={`lang-card ${l.code === onboardingLang ? 'is-active' : ''}`}
+                  aria-pressed={l.code === onboardingLang} onClick={() => setOnboardingLang(l.code)}>
+                  <span className="lang-badge">{l.flagLabel}</span>
+                  <strong>{l.name}</strong>
+                  <span className="lang-native">{l.nativeName}</span>
+                  <span className="lang-meta">{l.greeting}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {onboardingStep === 2 && (
+            <>
+              <p className="lede">A goal you can keep beats a goal that impresses. You can change
+                this any time in Settings, and turn on a daily reminder there too.</p>
+              <div className="onboarding-goals" role="group" aria-label="Choose your daily goal">
+                {onboardingGoals.map(([xp, label, detail]) => (
+                  <button key={xp} className={`choice-btn ${onboardingGoal === xp ? 'is-selected' : ''}`}
+                    aria-pressed={onboardingGoal === xp} onClick={() => setOnboardingGoal(xp)}>
+                    <strong>{xp} XP · {label}</strong>
+                    <span className="onboarding-goal-detail">{detail}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {onboardingStep === 3 && (
+            <>
+              <p className="lede">New to {languageByCode(onboardingLang).name}? Start at the first
+                unit and build beautifully. Already speak some? The twelve-question placement
+                test finds your true level and unlocks the path to match.</p>
+              <div className="onboarding-choices">
+                <button className="btn btn-gold btn-large" onClick={() => finishOnboarding('lesson', true)}>
+                  <Icon name="mic" /> Start my first lesson
+                </button>
+                <button className="btn btn-large" onClick={() => finishOnboarding('placement')}>
+                  <Icon name="target" /> Take the placement test
+                </button>
+                <button className="btn btn-ghost" onClick={() => finishOnboarding('home')}>
+                  Explore Verbalyx first
+                </button>
+              </div>
+            </>
+          )}
+
+          {onboardingStep < 3 && (
+            <div className="onboarding-actions">
+              {onboardingStep > 0
+                ? <button className="btn" onClick={() => setOnboardingStep(onboardingStep - 1)}>Back</button>
+                : <span />}
+              <button className="btn btn-gold btn-large" onClick={() => setOnboardingStep(onboardingStep + 1)}>
+                {onboardingStep === 0 ? 'Begin' : 'Continue'}
+              </button>
+            </div>
+          )}
+          {onboardingStep === 3 && (
+            <div className="onboarding-actions">
+              <button className="btn" onClick={() => setOnboardingStep(2)}>Back</button>
+            </div>
+          )}
+        </section>
+      </div>
+    );
   };
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="top-nav">
         <button className="brand" onClick={() => go('home')} aria-label="Verbalyx home">
           <span className="brand-mark">V</span>
@@ -1362,7 +2031,8 @@ export default function App() {
         </button>
         <nav className="top-links" aria-label="Primary">
           {NAV.map((item) => (
-            <button key={item.view} className={view === item.view ? 'is-active' : ''} onClick={() => go(item.view)}>
+            <button key={item.view} className={view === item.view ? 'is-active' : ''}
+              aria-current={view === item.view ? 'page' : undefined} onClick={() => go(item.view)}>
               <Icon name={item.icon} size={17} />{item.label}
             </button>
           ))}
@@ -1377,7 +2047,13 @@ export default function App() {
         </div>
       </header>
 
-      <main className="page" key={`${view}-${pack.code}`}>
+      <main className="page" id="main-content" tabIndex={-1} key={`${view}-${pack.code}`}>
+        {notice && (
+          <div className="notice-banner" role="status" aria-live="polite">
+            <span>{notice}</span>
+            <button className="btn btn-ghost" onClick={() => setNotice('')}>Dismiss</button>
+          </div>
+        )}
         {body[view]()}
       </main>
 
@@ -1390,23 +2066,24 @@ export default function App() {
       </footer>
 
       <nav className="mobile-nav" aria-label="Primary mobile">
-        <button className={view === 'home' ? 'is-active' : ''} onClick={() => go('home')}>
+        <button className={view === 'home' ? 'is-active' : ''} aria-current={view === 'home' ? 'page' : undefined} onClick={() => go('home')}>
           <Icon name="home" /><span>Home</span>
         </button>
-        <button className={view === 'path' ? 'is-active' : ''} onClick={() => go('path')}>
+        <button className={view === 'path' ? 'is-active' : ''} aria-current={view === 'path' ? 'page' : undefined} onClick={() => go('path')}>
           <Icon name="path" /><span>Path</span>
         </button>
         <button className="nav-medallion" onClick={() => startLesson()} aria-label="Speak and learn — start a lesson">
           <span className="medallion-core"><Icon name="mic" size={28} /></span>
           <span className="medallion-label">Speak</span>
         </button>
-        <button className={view === 'review' ? 'is-active' : ''} onClick={() => go('review')}>
+        <button className={view === 'review' ? 'is-active' : ''} aria-current={view === 'review' ? 'page' : undefined} onClick={() => go('review')}>
           <Icon name="review" />{due.length > 0 && <span className="nav-badge">{due.length}</span>}<span>Review</span>
         </button>
-        <button className={view === 'profile' ? 'is-active' : ''} onClick={() => go('profile')}>
+        <button className={view === 'profile' ? 'is-active' : ''} aria-current={view === 'profile' ? 'page' : undefined} onClick={() => go('profile')}>
           <Icon name="user" /><span>Profile</span>
         </button>
       </nav>
+      {renderOnboarding()}
     </div>
   );
 }
@@ -1422,8 +2099,8 @@ function GrammarPractice({ lesson, onCorrect }: {
         <div key={i} className="card-inset practice-box">
           <p>{practice.prompt}</p>
           <div className="chip-row">
-            {practice.choices.map((choice) => (
-              <button key={choice} disabled={!!picked[i]}
+            {practice.choices.map((choice, choiceIndex) => (
+              <button key={`${choice}-${choiceIndex}`} disabled={!!picked[i]}
                 className={`choice-btn choice-btn-small ${picked[i] && choice === practice.answer ? 'is-correct' : ''} ${picked[i] === choice && choice !== practice.answer ? 'is-wrong' : ''}`}
                 onClick={() => {
                   setPicked({ ...picked, [i]: choice });

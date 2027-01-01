@@ -14,7 +14,7 @@ Learner browser / phone
    apps/api  (authority: auth, curriculum, SRS scheduling, scoring,
         |     duel resolution, league settlement, speech pipeline)
         +-- PostgreSQL  (canonical store)
-        +-- Redis       (queues, rate limits, duel presence, cache)
+        +-- SignalR     (realtime duel hub at /hubs/duels)
         +-- Object storage (audio assets, learner recordings)
 packages/shared  (TypeScript contracts imported by web and API)
 ```
@@ -61,7 +61,7 @@ idempotency key derived from the event that created it.
 ## Scaling notes
 
 Stateless API instances behind a load balancer, PostgreSQL as the single
-canonical store, Redis for ephemeral coordination only. Curriculum reads
+canonical store; realtime duels run over SignalR with the REST duel engine as the shared authority. Curriculum reads
 are cacheable by version; learner state is never cached across learners.
 No component assumes a single instance.
 

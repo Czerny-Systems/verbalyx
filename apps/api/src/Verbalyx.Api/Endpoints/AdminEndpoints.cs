@@ -15,7 +15,7 @@ public static class AdminEndpoints
     public static void Map(RouteGroupBuilder api)
     {
         // ---- Health and metadata ----
-        api.MapGet("/health", (IVerbalyxStore store) => Results.Ok(new { status = "healthy", store = store.ProviderName, timeUtc = DateTimeOffset.UtcNow })).WithTags("System");
+        api.MapGet("/health", (IVerbalyxStore store) => Results.Ok(new { status = "healthy", store = store.ProviderName, demoStore = store.IsDemo, realtimeDuels = "/hubs/duels", timeUtc = DateTimeOffset.UtcNow })).WithTags("System");
         api.MapGet("/health/live", () => Results.Ok(new { status = "live" })).WithTags("System");
         api.MapGet("/health/ready", (IVerbalyxStore store) => Results.Ok(new { status = "ready", languages = store.Languages.Count })).WithTags("System");
         api.MapGet("/version", () => Results.Ok(new { name = "Verbalyx API", version = "1.0.0", publisher = "Czerny Systems", url = VerbalyxConstants.CanonicalUrl, licence = "Proprietary. All Rights Reserved." })).WithTags("System");
@@ -23,8 +23,8 @@ public static class AdminEndpoints
         {
             name = "Verbalyx", version = "1.0.0", publisher = "Czerny Systems", url = VerbalyxConstants.CanonicalUrl,
             authMode = "demo", demoAuthNote = DemoAuthNote, store = store.ProviderName,
-            languages = store.Languages.Count, demoSeed = true,
-            note = "Seeded demo store with representative content, labelled demo seed. Full catalogue via POST /api/v1/admin/import.",
+            languages = store.Languages.Count, demoSeed = store.IsDemo, demoStore = store.IsDemo, realtimeDuels = "/hubs/duels",
+            note = store.IsDemo ? "Seeded demo store with representative content, labelled demo seed. Set ConnectionStrings:VerbalyxPostgres or DATABASE_URL for PostgreSQL. Full catalogue via POST /api/v1/admin/import." : "PostgreSQL store. Demo-seed rows stay labelled IsDemoSeed; full catalogue via POST /api/v1/admin/import.",
         })).WithTags("System");
         api.MapGet("/config/public", (IOptions<ApiOptions> options) => Results.Ok(new
         {

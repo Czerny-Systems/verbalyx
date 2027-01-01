@@ -114,3 +114,24 @@ describe('storage transitions', () => {
     expect(() => saveProgress(defaultProgress(), null)).not.toThrow();
   });
 });
+
+describe('audit regressions: placement choices and weekly league reset', () => {
+  it('placement pool never contains duplicate choices', () => {
+    for (const q of buildPlacementPool(es, 7)) {
+      expect(new Set(q.choices).size).toBe(q.choices.length);
+    }
+  });
+  it('loading progress from a previous week resets weekly XP', () => {
+    const mem = new Map<string, string>();
+    const backend = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => { mem.set(k, v); },
+      removeItem: (k: string) => { mem.delete(k); },
+    };
+    const stale = { ...defaultProgress(), weeklyXp: 900, weekKey: '2000-0-3' };
+    saveProgress(stale, backend);
+    const loaded = loadProgress(backend);
+    expect(loaded.weeklyXp).toBe(0);
+    expect(loaded.weekKey).toBe(weekKeyOf());
+  });
+});

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from './languages';
 import { CURRICULUM } from './curriculum';
 
-const CONTENT_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
+const CONTENT_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 const EXPECTED_CODES = ['es', 'fr', 'de', 'it', 'pt', 'ja', 'ko', 'ar'];
 
@@ -96,8 +96,8 @@ describe('language packs', () => {
     }
   });
 
-  it('derives a full A1-C1 curriculum for every language', () => {
-    // 2 units per CEFR rung A1-C2 per language; A1-C1 units carry content.
+  it('derives a full A1-C2 curriculum for every language', () => {
+    // 2 units per CEFR rung A1-C2 per language; every unit carries content.
     expect(CURRICULUM.length).toBe(LANGUAGES.length * 12);
     for (const unit of CURRICULUM.filter((u) => CONTENT_LEVELS.includes(u.level))) {
       expect(unit.vocabIds.length).toBeGreaterThan(0);

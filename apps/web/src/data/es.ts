@@ -260,6 +260,22 @@ const vocabRows: VocabRow[] = [
   ["es-vocab-adjectives-22", "sucio", "", "dirty", "adjective", "B2", "Es muy sucio.", "It is very dirty.", "adjectives"],
   ["es-vocab-adjectives-23", "cercano", "", "near", "adjective", "C1", "Es muy cercano.", "It is very near.", "adjectives"],
   ["es-vocab-adjectives-24", "lejano", "", "far", "adjective", "C1", "Es muy lejano.", "It is very far.", "adjectives"],
+  ["es-vocab-work-21", "la rendición de cuentas", "", "accountability", "noun", "C2", "La rendición de cuentas fortalece la confianza pública.", "Accountability strengthens public trust.", "work"],
+  ["es-vocab-work-22", "el consenso", "", "consensus", "noun", "C2", "Alcanzaron un consenso tras meses de negociación.", "They reached a consensus after months of negotiation.", "work"],
+  ["es-vocab-work-23", "la discreción", "", "discretion; confidentiality", "noun", "C2", "Manejó el asunto con absoluta discreción.", "She handled the matter with complete discretion.", "work"],
+  ["es-vocab-work-24", "el plazo improrrogable", "", "non-extendable deadline", "noun", "C2", "El plazo improrrogable vence el viernes.", "The non-extendable deadline expires on Friday.", "work"],
+  ["es-vocab-verbs-37", "dar por sentado", "", "to take for granted", "verb", "C2", "No des por sentado su apoyo.", "Do not take his support for granted.", "verbs"],
+  ["es-vocab-verbs-38", "matizar", "", "to qualify; to add nuance to", "verb", "C2", "Conviene matizar esa afirmación.", "That claim should be qualified.", "verbs"],
+  ["es-vocab-verbs-39", "prescindir de", "", "to do without; to dispense with", "verb", "C2", "Podemos prescindir de ese trámite.", "We can do without that procedure.", "verbs"],
+  ["es-vocab-verbs-40", "atenerse a", "", "to abide by; to stick to", "verb", "C2", "Debe atenerse a lo pactado.", "He must abide by what was agreed.", "verbs"],
+  ["es-vocab-adjectives-25", "ineludible", "", "unavoidable; inescapable", "adjective", "C2", "Es una responsabilidad ineludible.", "It is an unavoidable responsibility.", "adjectives"],
+  ["es-vocab-adjectives-26", "pormenorizado", "", "detailed; itemised", "adjective", "C2", "Presentó un informe pormenorizado.", "She presented a detailed report.", "adjectives"],
+  ["es-vocab-adjectives-27", "desmesurado", "", "excessive; disproportionate", "adjective", "C2", "El coste resultó desmesurado.", "The cost turned out to be excessive.", "adjectives"],
+  ["es-vocab-adjectives-28", "entrañable", "", "endearing; deeply cherished", "adjective", "C2", "Guardó un recuerdo entrañable de su infancia.", "He kept a cherished memory of his childhood.", "adjectives"],
+  ["es-vocab-emotions-15", "la añoranza", "", "longing for something absent", "noun", "C2", "Siente añoranza por su tierra natal.", "She feels a longing for her homeland.", "emotions"],
+  ["es-vocab-emotions-16", "el sosiego", "", "peace of mind; calm", "noun", "C2", "Buscaba sosiego lejos del ruido.", "He sought peace of mind away from the noise.", "emotions"],
+  ["es-vocab-emotions-17", "la desazón", "", "unease; disquiet", "noun", "C2", "La noticia le causó una profunda desazón.", "The news caused her deep unease.", "emotions"],
+  ["es-vocab-emotions-18", "el regocijo", "", "rejoicing; delight", "noun", "C2", "La noticia fue recibida con regocijo.", "The news was received with delight.", "emotions"],
 ];
 const vocab: Vocab[] = vocabRows.map(([id, word, roman, meaning, pos, level, example, exampleEn, category]) => ({
   id, word, ...(roman ? { roman } : {}), meaning, pos, level, example, exampleEn, category,
@@ -310,6 +326,8 @@ const phraseRows: PhraseRow[] = [
   ["es-phrase-40", "Más vale tarde que nunca.", "", "Better late than never.", "wisdom", "B2"],
   ["es-phrase-41", "Las acciones hablan más que las palabras.", "", "Actions speak louder than words.", "wisdom", "C1"],
   ["es-phrase-42", "El conocimiento es poder.", "", "Knowledge is power.", "wisdom", "C1"],
+  ["es-phrase-43", "A fin de cuentas, los hechos hablan por sí solos.", "", "At the end of the day, the facts speak for themselves.", "wisdom", "C2"],
+  ["es-phrase-44", "No es para tanto; conviene guardar la perspectiva.", "", "It is not such a big deal; it is best to keep things in perspective.", "opinion", "C2"],
 ];
 const phrases: Phrase[] = phraseRows.map(([id, text, roman, meaning, situation, level]) => ({
   id, text, ...(roman ? { roman } : {}), meaning, situation, level,

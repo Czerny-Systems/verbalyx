@@ -6,9 +6,11 @@ namespace Verbalyx.Api.Data;
 // ===== Core Logic =====
 public sealed class InMemoryVerbalyxStore : IVerbalyxStore
 {
-    public string ProviderName => "SeededDemo (in-memory; PostgreSQL-ready via IVerbalyxStore)";
+    public string ProviderName => "SeededDemo (in-memory demo seed; set ConnectionStrings:VerbalyxPostgres or DATABASE_URL for PostgreSQL)";
+    public bool IsDemo => true;
+    public void Persist() { /* In-memory demo store: nothing to write through. */ }
     public object Gate { get; } = new();
-    public List<UserAccount> Users { get; } = []; public List<Session> Sessions { get; } = [];
+    public List<UserAccount> Users { get; } = []; public List<Session> Sessions { get; } = []; public List<PasswordResetToken> PasswordResetTokens { get; } = [];
     public List<LanguageInfo> Languages { get; } = []; public List<Course> Courses { get; } = []; public List<Unit> Units { get; } = [];
     public List<Lesson> Lessons { get; } = []; public List<Exercise> Exercises { get; } = []; public List<VocabEntry> Vocab { get; } = [];
     public List<Phrase> Phrases { get; } = []; public List<GrammarTopic> Grammar { get; } = []; public List<Dialogue> Dialogues { get; } = [];

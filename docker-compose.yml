@@ -1,33 +1,53 @@
-# Verbalyx local development stack.
+# Verbalyx local stack: web + API + PostgreSQL.
 # Purpose: one-command local services for development and manual QA.
-# Secrets come from a local .env file that is never committed.
+# Proprietary, All Rights Reserved, Czerny Systems. https://www.czernysystems.com
+# Usage:  cp .env.example .env   (optional; defaults below run as-is for local dev)
+#         docker compose up --build
+#         web  http://localhost:5173   api  http://localhost:5080/api/v1/health
+# Notes: VITE_API_BASE_URL is a BUILD arg (baked into the web bundle; browser-reachable URL).
+# The API reads DATABASE_URL and persists to PostgreSQL; delete the verbalyx-postgres volume
+# to reset to the labelled demo seed. There is no Redis/JWT service: the current build does
+# not use either (sessions are server-side rows, rate limiting is in-process per instance).
 services:
   web:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5080/api/v1}
     ports:
-      - "5173:80"
-    environment:
-      VITE_API_BASE_URL: http://localhost:5080/api/v1
+      - "${WEB_PORT:-5173}:80"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
   api:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
     ports:
-      - "5080:8080"
+      - "${API_PORT:-5080}:8080"
     environment:
       ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       DATABASE_URL: postgresql://verbalyx:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/verbalyx
-      REDIS_URL: redis://redis:6379
-      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-me}
+      Verbalyx__CorsOrigins__0: ${CORS_ORIGIN:-http://localhost:5173}
+      Verbalyx__CorsOrigins__1: https://www.czernysystems.com
+      Verbalyx__EnableSwagger: ${ENABLE_SWAGGER:-true}
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/v1/health/live"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
   postgres:
     image: postgres:16-alpine
     environment:
@@ -35,7 +55,7 @@ services:
       POSTGRES_USER: verbalyx
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - verbalyx-postgres:/var/lib/postgresql/data
     healthcheck:
@@ -43,12 +63,5 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-    volumes:
-      - verbalyx-redis:/data
 volumes:
   verbalyx-postgres:
-  verbalyx-redis:

@@ -21,6 +21,8 @@ public sealed class UserAccount
     public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow;
 }
 public sealed class Session { public string Token { get; set; } = ""; public string UserId { get; set; } = ""; public DateTimeOffset ExpiresUtc { get; set; } public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow; }
+// Password-reset tokens are stored only as SHA-256 hashes, expire quickly and are single-use.
+public sealed class PasswordResetToken { public string TokenHash { get; set; } = ""; public string UserId { get; set; } = ""; public DateTimeOffset ExpiresUtc { get; set; } public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow; public DateTimeOffset? UsedUtc { get; set; } }
 public sealed class LanguageInfo
 {
     public string Code { get; set; } = ""; public string Name { get; set; } = ""; public string NativeName { get; set; } = "";

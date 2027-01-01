@@ -260,6 +260,22 @@ const vocabRows: VocabRow[] = [
   ["ar-vocab-adjectives-22", "متسخ", "muttasikh", "dirty", "adjective", "B2", "هذا متسخ جدًا.", "This is very dirty.", "adjectives"],
   ["ar-vocab-adjectives-23", "قريب", "qarīb", "near", "adjective", "C1", "هذا قريب جدًا.", "This is very near.", "adjectives"],
   ["ar-vocab-adjectives-24", "بعيد", "baʿīd", "far", "adjective", "C1", "هذا بعيد جدًا.", "This is very far.", "adjectives"],
+  ["ar-vocab-work-21", "المساءلة", "al-musāʾala", "accountability", "noun", "C2", "تعزز المساءلة ثقة الجمهور.", "Accountability strengthens public trust.", "work"],
+  ["ar-vocab-work-22", "التوافق", "al-tawāfuq", "consensus", "noun", "C2", "توصلوا إلى توافق بعد أشهر من التفاوض.", "They reached a consensus after months of negotiation.", "work"],
+  ["ar-vocab-work-23", "السرية", "al-sirriyya", "confidentiality; discretion", "noun", "C2", "تعاملت مع الأمر بسرية تامة.", "She handled the matter with complete confidentiality.", "work"],
+  ["ar-vocab-work-24", "الموعد النهائي الصارم", "al-mawʿid al-nihāʾī al-ṣārim", "strict final deadline", "noun", "C2", "ينتهي الموعد النهائي الصارم يوم الجمعة.", "The strict final deadline ends on Friday.", "work"],
+  ["ar-vocab-verbs-37", "اعتبره أمرًا مسلمًا به", "iʿtabarahu amran musallaman bihi", "to take for granted", "verb", "C2", "لا تعتبر دعمه أمرًا مسلمًا به.", "Do not take his support for granted.", "verbs"],
+  ["ar-vocab-verbs-38", "تحفّظ في كلامه", "taḥaffaẓa fī kalāmihi", "to hedge one's words", "verb", "C2", "تحفّظ في كلامه عندما سُئل عن القرار.", "He hedged his words when asked about the decision.", "verbs"],
+  ["ar-vocab-verbs-39", "استغنى عن", "istaghnā ʿan", "to do without", "verb", "C2", "يمكننا الاستغناء عن هذا الإجراء.", "We can do without that procedure.", "verbs"],
+  ["ar-vocab-verbs-40", "التزم بـ", "iltazama bi", "to abide by; to adhere to", "verb", "C2", "يجب أن يلتزم بما تم الاتفاق عليه.", "He must abide by what was agreed.", "verbs"],
+  ["ar-vocab-adjectives-25", "لا مفر منه", "lā mafarra minhu", "unavoidable; inescapable", "adjective", "C2", "إنها مسؤولية لا مفر منها.", "It is an unavoidable responsibility.", "adjectives"],
+  ["ar-vocab-adjectives-26", "مفصّل", "mufaṣṣal", "detailed", "adjective", "C2", "قدّمت تقريرًا مفصّلًا.", "She presented a detailed report.", "adjectives"],
+  ["ar-vocab-adjectives-27", "مفرط", "mufriṭ", "excessive", "adjective", "C2", "تبيّن أن التكلفة مفرطة.", "The cost turned out to be excessive.", "adjectives"],
+  ["ar-vocab-adjectives-28", "مؤثر", "muʾaththir", "touching; moving", "adjective", "C2", "يحتفظ بذكرى مؤثرة من طفولته.", "He keeps a touching memory of his childhood.", "adjectives"],
+  ["ar-vocab-emotions-15", "الحنين", "al-ḥanīn", "longing; nostalgia", "noun", "C2", "تشعر بالحنين إلى وطنها.", "She feels a longing for her homeland.", "emotions"],
+  ["ar-vocab-emotions-16", "السكينة", "al-sakīna", "serenity; peace of mind", "noun", "C2", "بحث عن السكينة بعيدًا عن الضجيج.", "He sought serenity away from the noise.", "emotions"],
+  ["ar-vocab-emotions-17", "الانزعاج", "al-inziʿāj", "unease; discomfort", "noun", "C2", "سبب لها الخبر انزعاجًا عميقًا.", "The news caused her deep unease.", "emotions"],
+  ["ar-vocab-emotions-18", "الابتهاج", "al-ibtihāj", "jubilation; rejoicing", "noun", "C2", "استُقبل الخبر بابتهاج.", "The news was received with jubilation.", "emotions"],
 ];
 const vocab: Vocab[] = vocabRows.map(([id, word, roman, meaning, pos, level, example, exampleEn, category]) => ({
   id, word, ...(roman ? { roman } : {}), meaning, pos, level, example, exampleEn, category,
@@ -310,6 +326,8 @@ const phraseRows: PhraseRow[] = [
   ["ar-phrase-40", "أن تأتي متأخرًا خير من ألا تأتي.", "An taʾtiya mutaʾakhkhiran khayr min allā taʾtiya.", "Better late than never.", "wisdom", "B2"],
   ["ar-phrase-41", "الأفعال تتكلم أكثر من الكلمات.", "Al-afʿāl tatakallam akthar min al-kalimāt.", "Actions speak louder than words.", "wisdom", "C1"],
   ["ar-phrase-42", "المعرفة قوة.", "Al-maʿrifa quwwa.", "Knowledge is power.", "wisdom", "C1"],
+  ["ar-phrase-43", "في نهاية المطاف، تتحدث الحقائق عن نفسها.", "Fī nihāyat al-maṭāf, tataḥaddath al-ḥaqāʾiq ʿan nafsihā.", "At the end of the day, the facts speak for themselves.", "wisdom", "C2"],
+  ["ar-phrase-44", "لا داعي للمبالغة؛ ينبغي الحفاظ على التوازن في الحكم.", "Lā dāʿī lil-mubālagha; yanbaghī al-ḥifāẓ ʿalā al-tawāzun fī al-ḥukm.", "There is no need to exaggerate; judgment should stay balanced.", "opinion", "C2"],
 ];
 const phrases: Phrase[] = phraseRows.map(([id, text, roman, meaning, situation, level]) => ({
   id, text, ...(roman ? { roman } : {}), meaning, situation, level,

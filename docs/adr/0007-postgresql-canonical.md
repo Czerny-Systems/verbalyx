@@ -9,7 +9,7 @@ Progress, events and curriculum need relational integrity.
 
 ## Decision
 
-PostgreSQL holds all canonical state; Redis is ephemeral coordination only.
+PostgreSQL holds all canonical state (JSONB snapshot store behind IVerbalyxStore, selected by connection string; seeded in-memory demo otherwise). No Redis: sessions are opaque tokens, rate limiting is in-process, realtime duels run over SignalR. A backplane is required before scaling past one API instance.
 
 ## Consequences
 

@@ -23,7 +23,7 @@ const OUT_DIR = join(ROOT, "docs", "screenshots");
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:5173";
 
 /** Views captured, matching the web app's ?view= routing contract. */
-const VIEWS = ["home","path","lesson","review","conversation","grammar","dictionary","culture","leagues","placement","profile","script"];
+const VIEWS = ["onboarding","home","path","lesson","review","conversation","grammar","grammar-detail","dictionary","culture","leagues","placement","profile","achievements","mistakes","phrasebook","script","settings","account"];
 
 const FORM_FACTORS = [
   { name: "desktop", viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, isMobile: false },
@@ -55,8 +55,20 @@ async function main() {
         reducedMotion: "reduce",
       });
       const page = await context.newPage();
+      // Seed a returning learner so onboarding does not cover every screen;
+      // the onboarding capture itself uses a fresh profile below.
+      await page.addInitScript(() => {
+        if (!location.search.includes("onboarding=1")) {
+          localStorage.setItem("verbalyx-progress-v1", JSON.stringify({
+            xp: 1240, weeklyXp: 320, weekKey: "", streak: 6, bestStreak: 11,
+            lessonsCompleted: 14, answersTotal: 168, answersCorrect: 141,
+            language: "es", level: "A2", dailyGoal: 50, todayXp: 35,
+            onboarded: true, displayName: "Jerathel",
+          }));
+        }
+      });
       for (const view of VIEWS) {
-        const url = `${BASE_URL}/?view=${view}`;
+        const url = view === "onboarding" ? `${BASE_URL}/?onboarding=1` : `${BASE_URL}/?view=${view}`;
         await page.goto(url, { waitUntil: "networkidle", timeout: 30000 });
         // Let entrance animations settle so captures are stable.
         await page.waitForTimeout(600);
